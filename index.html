@@ -82,6 +82,23 @@
   #signpad{display:block;width:100%;aspect-ratio:12/5;background:#e8dcc0 repeating-linear-gradient(180deg,transparent 0 31%,#c8b898 31% 32%);touch-action:none;cursor:crosshair;margin:.45em 0}
   #sign .btns{display:flex;justify-content:center;gap:.7em}
   #sign.view [data-a=clear],#sign.view [data-a=ok]{display:none}
+  #title .tmenu{margin-top:2em;font-size:.95em;line-height:2;text-align:left}
+  #title .tm{color:#9a8cb0;cursor:pointer;letter-spacing:.15em}
+  #title .tm.on{color:#f0d890}
+  #slots .panel{width:24em}
+  #slots .slot{display:flex;justify-content:space-between;gap:1em;padding:.25em .7em;margin:.35em 0;border:2px solid #3a2e4a;cursor:pointer;font-size:.85em;color:#d8d0e0}
+  #slots .slot.on{border-color:#e8c878;color:#f0e0b0}
+  #slots .slot.empty .st{color:#5a4e6a}
+  #slots .slot .st{color:#a89cb8}
+  #slots .slot.cancel{justify-content:center}
+  #slots .smsg{font-size:.72em;color:#e8a0a8;text-align:center;min-height:1.3em}
+  #records .panel{width:26em}
+  #records .rsec{color:#e8c878;font-size:.85em;margin:.6em 0 .2em;letter-spacing:.15em}
+  #records .ri{font-size:.8em;line-height:1.75;color:#e0d8ec}
+  #records .ri.off{color:#5a4e6a}
+  #records .ri .d{color:#8a7ca0;font-size:.85em;margin-left:.7em}
+  #records .ri.off .d{color:#4a4058}
+  #records .btns{display:flex;justify-content:center;margin-top:.7em}
 </style>
 </head>
 <body>
@@ -93,7 +110,7 @@
   <div id="caption"></div>
   <div id="touch"><div id="joy"><div id="jBase"><div id="jKnob"></div></div></div><div class="tb" id="tA">調查</div><div class="tb" id="tB">丟球</div></div>
   <div id="cine"><div class="ctxt"></div><img id="csign" alt=""><div id="pick"></div><div class="hint"></div></div>
-  <div id="title"><h1>假面舞會</h1><div class="sub">— 造物計畫 —</div><div class="start">按任意鍵進入</div>
+  <div id="title"><h1>假面舞會</h1><div class="sub">— 造物計畫 —</div><div class="tmenu"></div>
     <div class="note">建議使用電腦遊玩<br>若使用手機，推薦將手機轉為橫向遊玩</div></div>
   <div id="lock" class="modal"><div class="panel">
     <div class="mt">密碼鎖</div>
@@ -118,6 +135,15 @@
     <div class="ssub">請用滑鼠或手指，在下方簽下你的名字</div>
     <canvas id="signpad" width="600" height="250"></canvas>
     <div class="btns"><button data-a="clear">清除</button><button data-a="cancel">取消</button><button data-a="ok">完成</button></div>
+  </div></div>
+  <div id="slots" class="modal"><div class="panel">
+    <div class="mt"></div><div class="slist"></div><div class="smsg"></div>
+  </div></div>
+  <div id="records" class="modal"><div class="panel">
+    <div class="mt">結局與成就</div>
+    <div class="rsec" id="recEndH"></div><div id="recEnd"></div>
+    <div class="rsec" id="recAchH"></div><div id="recAch"></div>
+    <div class="btns"><button data-a="close">關閉</button></div>
   </div></div>
 </div>
 <script>
@@ -152,6 +178,8 @@ function rect(g,x,y,w,h,ch){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=
 const str=g=>g.map(r=>r.join(''));
 function d(x,y,to,tx,ty,dir,extra){return Object.assign({x,y,to,tx,ty,dir},extra||{});}
 
+// 逃跑時，一樓大門被鎖上
+const frontDoor={locked:()=>S.phase==='chase',lockFn:frontDoorLocked};
 const lockBasement={locked:()=>!S.key,lockMsg:['通往地下的石階被一道鐵柵封著。','被上了鎖，宅邸主人大概不希望有人進去吧。','倒是有個鎖孔，說不定能找到鑰匙……？']};
 
 // 大廳：中央直樓梯
@@ -254,6 +282,8 @@ const T_CANDLE=['與外頭的燈籠相同，你搞不清它發光的原理。罷
 const T_LANTERN=['燈籠裡沒有火，卻似乎有什麼東西在裡面掙扎。試圖多看一眼，光芒卻照得眼睛痛。'];
 const T_STAINED=['華美的彩繪玻璃，似乎為宴會的夜晚添了幾分色彩。'];
 const T_SOFA=['準備好要開始宴會的話，就去找愚昧者吧。'];
+const T_SAVE='書櫃隱約泛著微光，似乎能把此刻記錄下來。';
+const SAVE_CHOICES=[{label:'存檔',fn:()=>saveGame()},{label:'離開'}];
 const BRIGHT=.12;
 
 const ROOMS={
@@ -301,7 +331,7 @@ garden:{name:'花園',floor:'grass',amb:.66,dark:'6,10,26',
 hall:{name:'大廳',floor:'marble',wall:'#3a1424',wall2:'#4c1c30',amb:BRIGHT,dark:'8,4,14',
  map:HALL_MAP,
  doors:[d(9,1,'corridor',3,6,'up'),d(10,1,'corridor',4,6,'up'),
-  d(9,14,'garden',9,1,'down'),d(10,14,'garden',10,1,'down'),
+  d(9,14,'garden',9,1,'down',frontDoor),d(10,14,'garden',10,1,'down',frontDoor),
   d(0,7,'gallery',20,5,'left'),d(0,8,'gallery',20,6,'left'),
   d(19,7,'storage',1,5,'right'),d(19,8,'storage',1,6,'right')],
  ents:[
@@ -413,9 +443,9 @@ study:{name:'書房',floor:'wood',wall:'#16261e',wall2:'#1e3028',amb:BRIGHT,dark
   ...GF('study',6,11,12,12,
    ['「這裡是老大的書房。」','「書架上的書，請隨意翻閱。至於排列——老大有他自己的順序。」'],
    ['「老大的密碼？我知道啊，四個數字。」','「……什麼？這不算提示嗎？」']),
-  {id:'bs1',k:'bookshelf',x:2,y:1,w:3,text:['書架上的書都沒有書名。','抽出其中一本，內頁全是同一句話：\n『賦予它一個名字，給它生命。』']},
-  {id:'bs2',k:'bookshelf',x:7,y:1,w:3,text:['《論角的生長方向》','《解剖學與生理學》','《如何讓影子與主體分離》']},
-  {id:'bs3',k:'bookshelf',x:12,y:1,w:3,text:['一整排日記，你看不出是誰的，然而字跡都不太相同。','每一本的最後一頁，字跡都突然變得很潦草。']},
+  {id:'bs1',k:'bookshelf',x:2,y:1,w:3,text:['書架上的書都沒有書名。','抽出其中一本，內頁全是同一句話：\n『賦予它一個名字，給它生命。』',T_SAVE],choices:SAVE_CHOICES},
+  {id:'bs2',k:'bookshelf',x:7,y:1,w:3,text:['《論角的生長方向》','《解剖學與生理學》','《如何讓影子與主體分離》',T_SAVE],choices:SAVE_CHOICES},
+  {id:'bs3',k:'bookshelf',x:12,y:1,w:3,text:['一整排日記，你看不出是誰的，然而字跡都不太相同。','每一本的最後一頁，字跡都突然變得很潦草。',T_SAVE],choices:SAVE_CHOICES},
   {id:'greed',k:'painting',art:'greed',x:15,y:1,w:2,name:'〈貪婪〉',text:['一張嘴，你卻隱約覺得不該離它太近。'],
    choices:[{label:'湊近看',fn:()=>hurt(.5,['被咬了，天啊，這都是什麼鬼。'])},{label:'離開'}]},
   {id:'letter',k:'writingdesk',x:2,y:5,w:3,text:['書桌上有一封寫了一半的信。','『致本季的造物主們：\n　你們所造之物，終將回到……。』','署名處，墨水暈成一個小小的、像是花朵的形狀。']},
@@ -527,6 +557,7 @@ lab:{name:'實驗室',floor:'labtile',wallStyle:'lab',amb:.6,dark:'4,10,12',
   ...[2,4,6,15,17,19].map((x,i)=>({id:'pod'+i,k:'pod',v:i,x,y:2,name:'培養艙',light:i<5?{r:22,c:'90,220,160',y:0}:null,text:POD_TEXT[i]})),
   ...FAIL_FILES.map((f,i)=>({id:'fail'+i,k:'filecab',red:true,x:2+i*2,y:9,name:'失敗檔案櫃',text:f})),
   ...SUBJECTS.map((f,i)=>({id:'subj'+i,k:'filecab',x:15+i*2,y:9,name:'實驗體資料',text:f})),
+  {id:'cargodoor',k:'cargodoor',x:9,y:1,w:4,name:'',text:['一扇厚重的鐵門，上了鎖。','大小看起來是出貨用的……？']},
   {id:'labslab',k:'slab',x:9,y:5,w:4,name:'手術台',flat:true,text:['手術台上鋪著一張乾淨的白布。','白布底下……什麼也沒有。','只是那個尺寸，剛好能躺下一個人。']},
   ...GF('lab',5,11,16,11,
    ['「這裡是實驗室。」','「培養艙裡是還在成長的孩子，檔案櫃裡是……沒長好的。」','「請保持安靜，牠們淺眠。」'],
@@ -578,8 +609,44 @@ const GARDEN_REALIZE=['你才意識到，那團霧興許是你的意念，從一
  '你試圖再思索，然而壟罩而上的霧卻讓你停下動作。'];
 const CHASE_SPEED=.5; // 追逐時霧的速度（主角的一半）
 const DEATH=['造物盛宴結束，感謝您傑出的貢獻，你賦予了創意、權利……甚至賦予了靈魂，長存於此。','我們不會忘記你，你可以成為宅邸的一份子，直到永遠。'];
-const DEATH_TITLE='Bad End：永存\n\n— 完 —';
-const TRUE_TITLE='True End：何謂造物\n\n— 完 —';
+// ---- 開場前置劇情 ----
+const PROLOGUE=[
+ '你收到了一封邀請函。',
+ '燙金的封口，沒有寄件人。\n信紙上只寫著一行字：\n『造物計畫——誠摯邀請您，成為本季的造物主。』',
+ '你盯著那行字看了太久。\n回過神來，眼前站著一個穿黑西裝、戴著半張金色面具的人。',
+ '「晚安，歡迎蒞臨。」\n「我是本次宴會的引導者，今晚由我與愚昧者陪伴各位賓客。」',
+ '「宅邸各處皆可隨意探索。」\n「準備好了，就到宴會廳找愚昧者——造物，會在那裡開始。」',
+ '「祝您，造出心中所想之物。」',
+ '……等等。\n造物計畫是什麼？我什麼時候答應要來的？',
+ '你想開口問，引導者卻已經不見了。'];
+// ---- 造物完成：形容造物的樣貌 ----
+const KIND_LOOK={神:'它的身後透著淡淡的光，像是在等誰跪下。',鬼:'它的輪廓忽明忽暗，腳下沒有影子。',
+ 精:'它輕得像隨時會被風帶走，身上帶著草木與露水的氣味。',怪:'它的四肢以不該彎曲的角度彎曲著，卻努力對你擠出一個笑。'};
+function describeMade(){const m=(S.made||[]).map(x=>'「'+x+'」');
+ return['身後的霧開始翻湧、收攏，慢慢有了形狀。',
+  `你看見了${m[0]}，看見了${m[1]}，還有${m[2]}——\n每一樣，都長在你沒有預料到的位置。`,
+  KIND_LOOK[S.kind]||'',`這就是你親手造出來的「${S.kind}」。`,'它朝你靠近了一步。'].filter(Boolean);}
+// ---- 接受造物 ----
+const ACCEPT=['你伸出了手。','它愣了一下，然後小心翼翼地，把自己放進你的掌心。','「主人……你願意要我？」',
+ '你點了點頭。\n它笑了——用你給它的一切笑了。','宴會廳的燈一盞一盞暗下，賓客們不知何時都離開了，只剩下你們。',
+ '「我們一起留在這裡，好不好？」\n「我會一直、一直、一直陪著你。」','你沒有拒絕。'];
+const GOOD_END=['落地鐘的分針，終於走到了十二點。','鐘聲裡，它靠在你的肩上，輕輕哼著一首你沒聽過的歌。','你想，就這樣也很好。'];
+const DREAM_END=['你在自己的床上醒來。','窗外天剛亮，桌上放著一張燙金的邀請函，封口沒有拆過。','是夢嗎？',
+ '你翻了個身，枕邊有一片藍色的花瓣。\n身後，有什麼輕輕地喊了你一聲。'];
+// ---- 逃跑：有進實驗室（真結局前段）／沒進實驗室 ----
+const TRUE_PRE=['被霧吞沒的前一刻，你想起了實驗室。','那張剛好能躺下一個人的手術台。那扇出貨用的鐵門。\n還有失敗檔案櫃裡，一個一個被銷毀的編號。','原來被造出來的，從來不只是它。'];
+const LOOP_END=['霧散去的時候，你站在花園裡。','鐵門在你身後打開了。','你的手裡握著一張邀請函，上頭寫著：造物計畫。','——你好像，來過這裡。'];
+// 結局清單（名稱之後再改）
+const END_LIST=[
+ {id:'dream',name:'Dream End：藍色薔薇'},
+ {id:'good',name:'Good End：一輩子'},
+ {id:'true',name:'True End：何謂造物'},
+ {id:'bad_loop',name:'Bad End：輪迴'},
+ {id:'bad_hp',name:'Bad End：永存'}];
+const ACH_LIST=[
+ {id:'explore',name:'滴水不漏',desc:'調查宅邸裡的每一處'},
+ {id:'ghost',name:'超渡',desc:'用球打倒所有遊魂'},
+ {id:'allend',name:'造物主的視角',desc:'看過所有結局'}];
 const CREDITS='七竅　番外篇特別感謝\n\n策展人／主體概念發想／企劃：林川\n延伸劇情、遊戲製作：圈圈、Nata\n造物主：你';
 const CREATION_TITLE='晚宴開始';
 const CREATION_1='你被賦予造物的權力，你能為他們鑿出七竅、拼上五官，讓其變成你意念中的模樣，去給予、去讓它成形，你依循引導者與愚昧者的帶領，在圖紙上拼出了你的寶貝……';
@@ -588,7 +655,7 @@ const KINDS=['神','鬼','精','怪'];
 const CREATION_END='感謝你，我的造物主。';
 const ALERT=['主人？什麼意思？不對勁！','快逃！我得離開這座宅邸！'];
 const FOG_THANKS='「終於等到這一刻了，我們可以在一起一輩子了，主人，謝謝你給予我名字。」';
-const FOG_CRY='「不認識我？主人、你怎麼可以這樣、嗚、嗚、討厭、討厭......」';
+const FOG_CRY='「不是你要的？主人、你怎麼可以這樣、嗚、嗚、討厭、討厭......」';
 const CHASE_LINES=['「你不是把我造出來了嗎？」','「是我啊、主人，你忘了嗎？」','「再給我點時間、我會變成你期望的模樣。」','「我們可以一直在這裡。」'];
 const FOG_FINAL='「我的造物主，我就是你的盛宴，你哪裡都不能去了。」';
 
@@ -990,6 +1057,13 @@ const DRAW={
   R(cx-4,sy-17,8,7,'#2e5a2a');R(cx-3,sy-18,6,1,'#2e5a2a');R(cx-3,sy-10,6,1,'#2e5a2a');
   if(open){R(cx-3,sy-16,6,5,'#3a5ac8');R(cx-2,sy-17,4,1,'#5a8ae8');R(cx-2,sy-15,4,3,'#6a9af0');R(cx-1,sy-14,2,1,'#c8d8ff');}
   else R(cx-2,sy-15,4,3,'#08080c');},
+ // 實驗室的出貨鐵門（鐵捲門＋掛鎖）
+ cargodoor(e,sx,sy){const W=e.w*TS,cx=sx+W/2;
+  R(sx,sy-13,W,29,'#22262c');R(sx+2,sy-11,W-4,25,'#5a626a');R(sx+2,sy-11,W-4,1,'#8a949e');
+  for(let i=1;i<8;i++)R(sx+2,sy-11+i*3,W-4,1,'#3e454c');
+  R(sx+2,sy+14,W-4,2,'#1a1a1a');for(let i=0;i<(W-4)/4;i++)R(sx+2+i*4,sy+14,2,2,'#c8a030');
+  R(cx-6,sy-8,12,4,'#c8c0a8');R(cx-5,sy-7,10,1,'#6a6458');R(cx-5,sy-5,6,1,'#6a6458');
+  R(cx-2,sy+5,4,1,'#8a7040');R(cx-2,sy+5,1,3,'#8a7040');R(cx+1,sy+5,1,3,'#8a7040');R(cx-3,sy+8,6,5,'#c8a050');R(cx-3,sy+8,6,1,'#e0c070');R(cx,sy+10,1,2,'#4a3818');},
  circle(e,sx,sy,t){const cx=sx+24,cy=sy+24,a=(.45+.25*Math.sin(t*1.5)).toFixed(2);ctx.fillStyle=`rgba(${e.col||'140,20,30'},${a})`;
   if(e.portal){for(let i=0;i<8;i++){const an=t*.9+i/8*Math.PI*2,rr=6+((t*5+i*3)%12);ctx.fillRect(Math.round(cx+Math.cos(an)*rr),Math.round(cy+Math.sin(an)*rr*.8-((t*8+i*5)%10)),1,1);}}
   for(let i=0;i<64;i++){const an=i/64*Math.PI*2;ctx.fillRect(Math.round(cx+Math.cos(an)*20),Math.round(cy+Math.sin(an)*20),1,1);ctx.fillRect(Math.round(cx+Math.cos(an)*14),Math.round(cy+Math.sin(an)*14),1,1);}
@@ -1100,6 +1174,7 @@ function updateBall(dt){if(!BALL)return;BALL.d+=dt*14;const k=Math.floor(BALL.d+
   if(g){hitGhost(g);BALL=null;break;}
   if((BLOCK+'D').includes(tileAt(x,y))||entAt(x,y,false)||BALL.k>=9){BALL=null;break;}}}
 function hitGhost(g){g.fade=.001;g.charge=false;g.wind=0;S.balls--;updateHUD();
+ if(GHOSTS.every(o=>o.dead||o.fade>0))unlockAch('ghost');
  const gx=g.x*TS,gy=g.y*TS;for(let i=0;i<24;i++)particles.push({x:gx+2+Math.random()*12,y:gy+Math.random()*12,vx:(Math.random()-.5)*30,vy:-6-Math.random()*20,l:1});
  if(!S.ghostHitSaid&&S.phase==='explore'){S.ghostHitSaid=1;setTimeout(()=>{if(!DG.open&&!MODAL)openDialog(['球穿過遊魂的身體，它像一縷煙似地散開了。']);},350);}}
 
@@ -1172,11 +1247,11 @@ function updateCine(dt){if(!CN.active||CN.i<0||CN.i>=CN.steps.length)return;cons
  if(CN.shown<s.t.length){CN.shown=Math.min(s.t.length,CN.shown+dt*(s.big?8:22));cTxt.textContent=s.t.slice(0,Math.floor(CN.shown));}
  else if(s.pick){s.picked=true;pickShow(s.pick);}
  else if(s.auto){CN.timer+=dt;if(CN.timer>=s.auto)cineNext();}
- else{cHint.textContent=s.end?'按任意鍵重新開始':'▼';cHint.style.display='block';}}
+ else{cHint.textContent=s.end?'按任意鍵查看結局與成就':'▼';cHint.style.display='block';}}
 function cinePress(){if(CN.i<0||CN.i>=CN.steps.length)return;const s=CN.steps[CN.i];
  if(PK.on){pickToggle();return;}if(s.pick&&(!s.t||s.picked))return;if(s.auto)return;
  if(CN.shown<s.t.length){CN.shown=s.t.length;cTxt.textContent=s.t;return;}
- if(s.end){location.reload();return;}cineNext();}
+ if(s.end){showRecords(true);return;}cineNext();}
 
 // 身後的霧
 const FOG={x:0,y:0,tx:0,ty:0,prog:0,moving:false,px:0,py:0,speed:1};
@@ -1198,7 +1273,8 @@ function interact(){
  if(!e){if(!FOG.hidden&&Math.abs(FOG.tx-P.x)+Math.abs(FOG.ty-P.y)<=1)fogTalk();return;}
  const pages=typeof e.text==='function'?e.text():e.text;
  const choices=typeof e.choices==='function'?e.choices():e.choices;
- openDialog(pages,e.name,()=>{S.looks[e.id]=(S.looks[e.id]||0)+1;S.seen[e.id]=true;updateHUD();if(e.after)e.after();},choices);
+ openDialog(pages,e.name,()=>{S.looks[e.id]=(S.looks[e.id]||0)+1;S.seen[e.id]=true;updateHUD();
+  if([...ALL_IDS].every(id=>S.seen[id]))unlockAch('explore');if(e.after)e.after();},choices);
 }
 
 // ---- 結局劇情 ----
@@ -1209,15 +1285,25 @@ function startCreation(){
   {t:()=>`你將${S.made.map(m=>'「'+m+'」').join('、')}放了進去。\n${CREATION_2}`,pick:{list:KINDS,n:1,cols:4,done:v=>{S.kind=v[0];}}},
   {t:CREATION_END,big:true,auto:2.6}],()=>{
   S.phase='after';cineHide();
-  setTimeout(()=>openDialog([FOG_THANKS],FOG_NAME,null,[{label:'主人？我不認識你',
-   fn:()=>openDialog([FOG_CRY],FOG_NAME,()=>openDialog(ALERT,'',startChase,null,{alert:true}))}]),1300);
+  setTimeout(()=>openDialog(describeMade(),'',()=>openDialog([FOG_THANKS],FOG_NAME,null,[
+   {label:'接受他',fn:acceptMade},
+   {label:'太奇怪了，這不是我要的',fn:()=>openDialog([FOG_CRY],FOG_NAME,()=>openDialog(ALERT,'',startChase,null,{alert:true}))}])),1300);
  });
 }
+// 接受造物：恩愛劇情後直接進結尾（有用薔薇開實驗室＝夢結局，沒有＝好結局）
+function acceptMade(){S.phase='end';heldOrder=[];
+ if(S.labOpen)endingCine('dream',[...ACCEPT,...DREAM_END]);else endingCine('good',[...ACCEPT,...GOOD_END]);}
+// 逃到一樓大門：打不開 → 觸發靈魂對話
+function frontDoorLocked(){S.phase='final';heldOrder=[];P.moving=false;FOG.moving=false;FOG.prog=0;
+ openDialog(['你衝向宅邸的大門，用力一推——','打不開，門上鎖了……'],'',startFinal);}
+// 結局共用：紀錄 → 結局文字 → 標題 → 製作名單
+function endingCine(id,lines){recordEnding(id);const e=END_LIST.find(x=>x.id===id);
+ cine([...lines.map(t=>({t})),{t:e.name+'\n\n— 完 —',big:true},{t:CREDITS,cls:'credits',end:true}]);}
 function startChase(){S.phase='chase';setTimeout(updateHUD,0);S.chaseI=0;heldOrder=[];FOG.moving=false;FOG.prog=0;FOG.wait=1;FOG.hidden=false;FOG.speed=CHASE_SPEED;}
 // 生命
 function hurt(n,msg){S.hp=Math.max(0,S.hp-n);S.flash=1;S.inv=1.4;
  if(S.hp<=0){if(msg)openDialog(msg,'',die);else die();}else if(msg)openDialog(msg);}
-function die(){S.phase='dead';heldOrder=[];P.moving=false;cine([...DEATH.map(t=>({t})),{t:DEATH_TITLE,big:true},{t:CREDITS,cls:'credits',end:true}]);}
+function die(){S.phase='dead';heldOrder=[];P.moving=false;endingCine('bad_hp',DEATH);}
 // 追逐：霧以 BFS 朝主角前進
 const fogOK=(x,y)=>!'#|WhrBD'.includes(tileAt(x,y))&&!entAt(x,y,false);
 function fogStep(){const gx=P.tx,gy=P.ty,r=room(),W=r.W,key=(x,y)=>y*W+x,prev=new Map([[key(FOG.x,FOG.y),-1]]),q=[[FOG.x,FOG.y]];
@@ -1237,7 +1323,67 @@ function startFinal(){
   FOG.x=P.x;FOG.y=P.y-1;FOG.tx=P.x;FOG.ty=P.y;FOG.prog=0;FOG.moving=true;FOG.speed=.45;FOG.hidden=false;
   setTimeout(()=>openDialog([FOG_FINAL],FOG_NAME,()=>{S.engulf=.001;}),2600);}),1000);
 }
-function showEnding(){cine([...ENDING.map(t=>({t})),{t:TRUE_TITLE,big:true},{t:CREDITS,cls:'credits',end:true}]);}
+function showEnding(){S.phase='end';if(S.labOpen)endingCine('true',[...TRUE_PRE,...ENDING]);else endingCine('bad_loop',LOOP_END);}
+
+// ---- 結局與成就紀錄（存在瀏覽器，重新整理也會保留） ----
+const REC_KEY='masq_records_v1',SAVE_KEY='masq_save_v1';
+function recLoad(){try{const r=JSON.parse(localStorage.getItem(REC_KEY));if(r&&r.end&&r.ach)return r;}catch(_){}return{end:{},ach:{}};}
+const REC=recLoad();
+function recSave(){try{localStorage.setItem(REC_KEY,JSON.stringify(REC));}catch(_){}}
+function unlockAch(id,quiet){if(REC.ach[id])return;REC.ach[id]=Date.now();recSave();
+ if(!quiet)sayCap(`（達成成就「${ACH_LIST.find(a=>a.id===id).name}」）`);}
+function recordEnding(id){REC.end[id]=Date.now();recSave();if(END_LIST.every(e=>REC.end[e.id]))unlockAch('allend',true);}
+const recEl=document.getElementById('records');let recFromEnd=false;
+function showRecords(fromEnd){recFromEnd=!!fromEnd;
+ const ne=END_LIST.filter(e=>REC.end[e.id]).length,na=ACH_LIST.filter(a=>REC.ach[a.id]).length;
+ document.getElementById('recEndH').textContent=`已破結局 ${ne} / ${END_LIST.length}`;
+ document.getElementById('recEnd').innerHTML=END_LIST.map(e=>REC.end[e.id]?`<div class="ri">${e.name}</div>`:'<div class="ri off">？？？</div>').join('');
+ document.getElementById('recAchH').textContent=`成就 ${na} / ${ACH_LIST.length}`;
+ document.getElementById('recAch').innerHTML=ACH_LIST.map(a=>REC.ach[a.id]?`<div class="ri">${a.name}<span class="d">${a.desc}</span></div>`:'<div class="ri off">？？？</div>').join('');
+ recEl.querySelector('[data-a=close]').textContent=fromEnd?'回到標題':'關閉';
+ openModal(recEl,e=>{e.preventDefault();if(e.repeat)return;if(['Escape','Enter','NumpadEnter','Space','KeyZ'].includes(e.code))recClose();});}
+function recClose(){closeModal(recEl);if(recFromEnd)location.reload();}
+recEl.querySelector('[data-a=close]').addEventListener('click',e=>{e.stopPropagation();recClose();});
+
+// ---- 存檔（書房書櫃） ----
+const SAVE_FIELDS=['key','seen','looks','fogSaid','signed','hp','ballQ','balls','petals','read','rose','roseUsed','labOpen','secretOpen','shelfPressed','signImg','ghostHitSaid'];
+// 五個存檔欄位，各自記錄存檔時間
+const SLOT_N=5,slotKey=i=>SAVE_KEY+'_'+i;
+function slotRead(i){try{const d=JSON.parse(localStorage.getItem(slotKey(i)));return d&&d.s&&ROOMS[d.room]?d:null;}catch(_){return null;}}
+// 舊版單一存檔搬進紀錄 1
+(()=>{try{const o=localStorage.getItem(SAVE_KEY);if(o){if(!localStorage.getItem(slotKey(0)))localStorage.setItem(slotKey(0),o);localStorage.removeItem(SAVE_KEY);}}catch(_){}})();
+function hasSave(){for(let i=0;i<SLOT_N;i++)if(slotRead(i))return true;return false;}
+const fmtT=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
+function writeSlot(i){const s={};SAVE_FIELDS.forEach(k=>s[k]=S[k]);
+ const d={v:1,t:Date.now(),s,room:S.room,x:P.x,y:P.y,dir:P.dir,ghosts:GHOSTS.map(g=>g.dead||g.fade>0)};
+ try{localStorage.setItem(slotKey(i),JSON.stringify(d));return true;}
+ catch(_){try{s.signImg=null;localStorage.setItem(slotKey(i),JSON.stringify(d));return true;}catch(_){return false;}}}
+const slotEl=document.getElementById('slots'),SL={mode:'save',sel:0};
+function openSlots(mode){SL.mode=mode;SL.sel=0;
+ if(mode==='load'){let bt=-1;for(let i=0;i<SLOT_N;i++){const d=slotRead(i);if(d&&(d.t||0)>bt){bt=d.t||0;SL.sel=i;}}}
+ slotEl.querySelector('.mt').textContent=mode==='save'?'存檔':'讀檔';slotEl.querySelector('.smsg').textContent='';
+ slotRender();openModal(slotEl,slotKeyFn);}
+function slotRender(){const rows=[];
+ for(let i=0;i<SLOT_N;i++){const d=slotRead(i);
+  rows.push(`<div class="slot${i===SL.sel?' on':''}${d?'':' empty'}" data-i="${i}"><span>紀錄 ${i+1}</span><span class="st">${d?(d.t?fmtT(d.t):'時間不明')+'　'+ROOMS[d.room].name:'— 空 —'}</span></div>`);}
+ rows.push(`<div class="slot cancel${SL.sel===SLOT_N?' on':''}" data-i="${SLOT_N}"><span>取消</span></div>`);
+ slotEl.querySelector('.slist').innerHTML=rows.join('');}
+function slotPick(i){if(i===SLOT_N){closeModal(slotEl);return;}
+ if(SL.mode==='save'){const ok=writeSlot(i);closeModal(slotEl);
+  openDialog(ok?['你把手放在書脊上，書頁輕輕翻動了起來……',`（已存入紀錄 ${i+1}。）`]:['書頁動也不動。','（存檔失敗，瀏覽器可能不允許儲存資料。）']);}
+ else{if(!slotRead(i)){slotEl.querySelector('.smsg').textContent='這個紀錄是空的';return;}closeModal(slotEl);loadGame(i);}}
+function slotKeyFn(e){e.preventDefault();if(e.repeat)return;const k=KEYMAP[e.code];
+ if(k==='up'||k==='down'){SL.sel=(SL.sel+(k==='up'?-1:1)+SLOT_N+1)%(SLOT_N+1);slotEl.querySelector('.smsg').textContent='';slotRender();}
+ else if(['Enter','NumpadEnter','Space','KeyZ'].includes(e.code))slotPick(SL.sel);
+ else if(e.code==='Escape')closeModal(slotEl);}
+slotEl.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest&&e.target.closest('.slot');if(o){SL.sel=+o.dataset.i;slotRender();slotPick(SL.sel);}});
+function saveGame(){openSlots('save');}
+function loadGame(i){const d=slotRead(i);
+ if(!d){newGame();return;}
+ Object.assign(S,d.s);(d.ghosts||[]).forEach((x,i)=>{if(x&&GHOSTS[i])GHOSTS[i].dead=true;});
+ if(S.secretOpen){const e=ROOMS.study.ents.find(e=>e.id==='oddshelf');if(e)e.y=5;}
+ S.started=true;titleEl.style.display='none';audioInit();enterRoom(d.room,d.x,d.y,d.dir);updateHUD();
+ setTimeout(()=>openDialog(['（讀取了存檔。）']),500);}
 
 // 轉場
 const FD={a:0,phase:null,door:null};
@@ -1254,19 +1400,20 @@ const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'lef
 let heldOrder=[];
 const heldDir=()=>heldOrder[heldOrder.length-1]||null;
 function hold(d,on){heldOrder=heldOrder.filter(x=>x!==d);if(on)heldOrder.push(d);}
-function press(){if(MODAL)return;if(!S.started){startGame();return;}if(CN.active){cinePress();return;}if(FD.phase)return;if(DG.open){advanceDialog();return;}if(!P.moving)interact();}
+function press(){if(MODAL)return;if(!S.started){titleConfirm();return;}if(CN.active){cinePress();return;}if(FD.phase)return;if(DG.open){advanceDialog();return;}if(!P.moving)interact();}
 function dirKey(d){if(DG.open&&choiceVisible()&&(d==='up'||d==='down')){moveChoice(d==='up'?-1:1);return true;}return false;}
 addEventListener('keydown',e=>{
  if(MODAL){MODAL.key(e);return;}
  if(e.code==='KeyX'&&S.started){e.preventDefault();if(!e.repeat)throwBall();return;}
- if(KEYMAP[e.code]){e.preventDefault();if(!S.started){startGame();return;}if(PK.on){if(!e.repeat)pickMove(KEYMAP[e.code]);return;}if(!e.repeat&&!dirKey(KEYMAP[e.code]))hold(KEYMAP[e.code],true);return;}
+ if(KEYMAP[e.code]){e.preventDefault();if(!S.started){const k=KEYMAP[e.code];if(!e.repeat&&(k==='up'||k==='down'))titleMove(k==='up'?-1:1);return;}if(PK.on){if(!e.repeat)pickMove(KEYMAP[e.code]);return;}if(!e.repeat&&!dirKey(KEYMAP[e.code]))hold(KEYMAP[e.code],true);return;}
  if(['KeyZ','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)press();return;}
  if(e.code==='KeyM'&&S.started){audioMute();return;}
- if(!S.started)startGame();else if(CN.active&&CN.steps[CN.i]&&CN.steps[CN.i].end)cinePress();
+ if(S.started&&CN.active&&CN.steps[CN.i]&&CN.steps[CN.i].end)cinePress();
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])hold(KEYMAP[e.code],false);});
 addEventListener('blur',()=>heldOrder=[]);
-document.getElementById('title').addEventListener('click',()=>press());
+const titleEl=document.getElementById('title'),tmEl=titleEl.querySelector('.tmenu'),TM={sel:0,items:[]};
+titleEl.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('.tm');if(!o||MODAL)return;TM.sel=+o.dataset.i;titleConfirm();});
 dEl.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('.opt');if(o&&choiceVisible())DG.sel=+o.dataset.i;press();});
 cEl.addEventListener('click',()=>press());
 // 手機搖桿：在左半邊任意處按下就出現，拖動方向移動
@@ -1274,7 +1421,7 @@ const joy=document.getElementById('joy'),jBase=document.getElementById('jBase'),
 function joySet(d){if(d===JY.dir)return;if(JY.dir)hold(JY.dir,false);JY.dir=d;if(!d)return;
  if(PK.on){pickMove(d);return;}if(DG.open){dirKey(d);return;}hold(d,true);}
 function joyReset(){JY.id=null;joySet(null);jBase.classList.remove('on');jBase.style.left=jBase.style.top='';jKnob.style.transform='';}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();if(MODAL)return;if(!S.started){startGame();return;}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();if(MODAL||!S.started)return;
  if(CN.active||(DG.open&&!choiceVisible())){press();return;}
  JY.id=e.pointerId;try{joy.setPointerCapture(e.pointerId);}catch(_){}JY.ox=e.clientX;JY.oy=e.clientY;
  jBase.style.left=e.clientX+'px';jBase.style.top=e.clientY+'px';jBase.classList.add('on');});
@@ -1334,9 +1481,18 @@ spad.addEventListener('pointermove',e=>{if(!SG.draw)return;e.preventDefault();co
 signEl.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
  if(a==='clear'){sctx.clearRect(0,0,spad.width,spad.height);SG.ink=false;}else if(a==='cancel')closeModal(signEl);else if(a==='ok')signDone();}));
 
-function startGame(){if(S.started)return;S.started=true;document.getElementById('title').style.display='none';audioInit();
- enterRoom('garden',9,15,'up');updateHUD();
- setTimeout(()=>openDialog(INTRO,'',()=>{S.fogSaid.garden=1;FOG_ROOM.garden.forEach(caption);}),600);}
+// ---- 標題選單 ----
+function titleBuild(){const has=hasSave();
+ TM.items=[{label:'開始新遊戲',fn:newGame},...(has?[{label:'讀取存檔',fn:()=>openSlots('load')}]:[]),{label:'結局與成就',fn:()=>showRecords(false)}];
+ TM.sel=has?1:0;titleRender();}
+function titleRender(){tmEl.innerHTML=TM.items.map((it,i)=>`<div class="tm${i===TM.sel?' on':''}" data-i="${i}">${i===TM.sel?'▶':'　'} ${it.label}</div>`).join('');}
+function titleMove(d){TM.sel=(TM.sel+d+TM.items.length)%TM.items.length;titleRender();}
+function titleConfirm(){if(S.started||MODAL)return;const it=TM.items[TM.sel];if(it)it.fn();}
+// 新遊戲：先播前置劇情，再進花園
+function newGame(){if(S.started)return;S.started=true;titleEl.style.display='none';audioInit();updateHUD();
+ cine(PROLOGUE.map(t=>({t})),()=>{cineHide();enterRoom('garden',9,15,'up');updateHUD();
+  setTimeout(()=>openDialog(INTRO,'',()=>{S.fogSaid.garden=1;FOG_ROOM.garden.forEach(caption);}),600);});}
+titleBuild();
 
 // 更新
 const SPEED=6.5;
@@ -1352,7 +1508,7 @@ function update(dt){
   if(P.block){if(!heldDir())P.block=false;}
   else if(!P.moving){const dn=heldDir();if(P.faceLock&&P.faceLock!==dn)P.faceLock=null;
    if(dn&&canMove&&!(P.stun>0)){const turned=P.dir!==dn;P.dir=dn;const [dx,dy]=DIRS[dn],dr=doorAt(P.x+dx,P.y+dy);
-    if(dr&&dr.locked&&dr.locked()){if(dr.lockMsg)openDialog(dr.lockMsg);}
+    if(dr&&dr.locked&&dr.locked()){if(dr.lockFn)dr.lockFn();else if(dr.lockMsg)openDialog(dr.lockMsg);}
     else{const m=tryMove(dn),intoFog=m&&S.phase==='explore'&&m.nx===FOG.x&&m.ny===FOG.y;
      // 轉身朝向霧：只轉身不前進（按住也一樣），放開再按一次才會穿過霧
      if(intoFog&&(turned||P.faceLock===dn))P.faceLock=dn;
@@ -1444,7 +1600,7 @@ function drawHearts(){for(let i=0;i<5;i++){const ox=cv.width-6-(5-i)*10-(isTouch
 function render(t){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  R(0,0,cv.width,cv.height,'#050308');
- if(!S.started)return;NOWT=t;
+ if(!S.started||!S.room)return;NOWT=t;
  const r=room(),rw=r.W*TS,rh=r.H*TS,es=ents(r);
  let camX=Math.round(rw<=cv.width?-(cv.width-rw)/2:clamp(P.px+8-cv.width/2,0,rw-cv.width));
  let camY=Math.round(rh<=cv.height?-(cv.height-rh)/2:clamp(P.py+8-cv.height/2,0,rh-cv.height));
