@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>假面舞會</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZWNlNmRhIi8+PHJlY3QgeD0iOSIgeT0iNCIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iI2VjZTZkYSIvPjxyZWN0IHg9IjEiIHk9IjUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZWNlNmRhIi8+PHJlY3QgeD0iMiIgeT0iOSIgd2lkdGg9IjUiIGhlaWdodD0iMiIgZmlsbD0iI2VjZTZkYSIvPjxyZWN0IHg9IjkiIHk9IjkiIHdpZHRoPSI1IiBoZWlnaHQ9IjIiIGZpbGw9IiNlY2U2ZGEiLz48cmVjdCB4PSI3IiB5PSI5IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZWNlNmRhIi8+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iIzEyMGMxOCIvPjxyZWN0IHg9IjEwIiB5PSI2IiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSIjMTIwYzE4Ii8+PHJlY3QgeD0iMCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMiIgZmlsbD0iIzhhMTAyMCIvPjxyZWN0IHg9IjE1IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIyIiBmaWxsPSIjOGExMDIwIi8+PHJlY3QgeD0iNyIgeT0iNSIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2M4YTA1MCIvPjxyZWN0IHg9IjQiIHk9IjExIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjYzhhMDUwIi8+PHJlY3QgeD0iMTAiIHk9IjExIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjYzhhMDUwIi8+PC9zdmc+">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,10 @@
   html,body{margin:0;height:100%;background:#050308;color:#d8d0e0;overflow:hidden;
     font-family:'DotGothic16','Microsoft JhengHei','PingFang TC',monospace;-webkit-user-select:none;user-select:none}
   #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-  body.touch #wrap{top:10px;transform:translateX(-50%)}
+  body.touch{touch-action:none}
+  body.touch #wrap{position:fixed;left:0;top:0;transform:none}
+  body.touch #hud{right:calc(.6em + 22px)}
+  #dialog{z-index:4}#cine{z-index:6}#title{z-index:7}
   canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#050308}
   #hud{position:absolute;top:2.1em;right:.6em;font-size:.75em;color:#a89cb8;text-shadow:1px 1px 0 #000;pointer-events:none;text-align:right;line-height:1.5}
   #roomname{position:absolute;top:16%;left:0;right:0;text-align:center;font-size:1.5em;letter-spacing:.4em;color:#e8d8a8;
@@ -42,23 +45,25 @@
   #title h1{margin:0;font-weight:normal;font-size:2.6em;letter-spacing:.3em;color:#e8d8a8;text-shadow:3px 3px 0 #2a1020}
   #title .sub{margin-top:.6em;color:#a08cb0;letter-spacing:.3em}
   #title .start{margin-top:2.2em;font-size:.85em;color:#c8b8d8;animation:blink 1.4s steps(2) infinite}
-  #touch{display:none;position:fixed;left:0;right:0;bottom:12px;height:150px;pointer-events:none}
+  /* 手機：搖桿與按鈕半透明疊在全螢幕畫面上 */
+  #touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:3}
   body.touch #touch{display:block}
-  .tb{position:absolute;width:52px;height:52px;border:2px solid #6a5a80;background:rgba(30,20,40,.6);color:#c8b8d8;
-    font:18px monospace;display:flex;align-items:center;justify-content:center;pointer-events:auto;border-radius:6px;touch-action:none}
-  #tUp{left:70px;top:0}#tDown{left:70px;top:96px}#tLeft{left:16px;top:48px}#tRight{left:124px;top:48px}
-  #tA{right:28px;top:40px;width:68px;height:68px;border-radius:50%}
-  #tB{right:108px;top:84px;font-size:14px;display:none}
-  body.hasball #tB{display:flex}
   body.modal-open #touch{display:none!important}
-  /* 手機橫向：畫面置中滿高，按鈕疊在兩側 */
-  body.touch.land #wrap{top:50%;transform:translate(-50%,-50%)}
-  body.touch.land #touch{bottom:6px}
-  body.touch.land .tb{opacity:.8}
+  #joy{position:fixed;left:0;bottom:0;width:48%;height:70%;pointer-events:auto;touch-action:none}
+  #jBase{position:fixed;left:calc(env(safe-area-inset-left) + 88px);top:calc(100% - 96px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;
+    border:2px solid rgba(220,210,235,.3);background:rgba(20,12,30,.15);opacity:.55;transition:opacity .15s;pointer-events:none}
+  #jBase.on{opacity:1}
+  #jKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(220,210,235,.28);border:2px solid rgba(240,232,248,.35)}
+  .tb{position:fixed;border-radius:50%;border:2px solid rgba(200,184,216,.45);background:rgba(30,20,40,.3);color:rgba(236,228,244,.85);
+    font:16px 'DotGothic16','Microsoft JhengHei',sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .tb:active,.tb.on{background:rgba(200,184,216,.35)}
+  #tA{right:calc(env(safe-area-inset-right) + 26px);bottom:34px;width:78px;height:78px}
+  #tB{right:calc(env(safe-area-inset-right) + 118px);bottom:22px;width:58px;height:58px;font-size:14px;display:none}
+  body.hasball #tB{display:flex}
   #title .note{margin-top:1.6em;font-size:1em;color:#d8c8e8;letter-spacing:.08em;padding:.5em 1.2em;line-height:1.7;border:2px solid #5a4a72;background:rgba(20,12,30,.7)}
   body.touch #title .note{font-size:1.35em}
   #csign{display:none;max-width:11em;max-height:5em;margin-top:.7em;background:#e8dcc0;padding:.2em .6em;border:2px solid #8a7550}
-  .modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,3,8,.72);z-index:5}
+  .modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,3,8,.72);z-index:8}
   .modal .panel{background:#120c1c;border:3px solid #8a7550;box-shadow:inset 0 0 0 3px #1a1020;padding:.7em 1em;color:#e0d8ec;max-width:94%;max-height:94%;overflow:auto;box-sizing:border-box}
   .modal .mt{color:#e8c878;letter-spacing:.3em;text-align:center;margin-bottom:.35em}
   .modal button{font:inherit;background:#2a1e3a;color:#e0d8ec;border:2px solid #5a4a72;padding:.2em .6em;cursor:pointer;touch-action:manipulation}
@@ -86,6 +91,7 @@
   <div id="roomname"></div>
   <div id="dialog"><div class="name"></div><div class="txt"></div><div class="choices"></div><div class="more">▼</div></div>
   <div id="caption"></div>
+  <div id="touch"><div id="joy"><div id="jBase"><div id="jKnob"></div></div></div><div class="tb" id="tA">調查</div><div class="tb" id="tB">丟球</div></div>
   <div id="cine"><div class="ctxt"></div><img id="csign" alt=""><div id="pick"></div><div class="hint"></div></div>
   <div id="title"><h1>假面舞會</h1><div class="sub">— 造物計畫 —</div><div class="start">按任意鍵進入</div>
     <div class="note">建議使用電腦遊玩<br>若使用手機，推薦將手機轉為橫向遊玩</div></div>
@@ -113,11 +119,6 @@
     <canvas id="signpad" width="600" height="250"></canvas>
     <div class="btns"><button data-a="clear">清除</button><button data-a="cancel">取消</button><button data-a="ok">完成</button></div>
   </div></div>
-</div>
-<div id="touch">
-  <div class="tb" id="tUp" data-d="up">▲</div><div class="tb" id="tDown" data-d="down">▼</div>
-  <div class="tb" id="tLeft" data-d="left">◀</div><div class="tb" id="tRight" data-d="right">▶</div>
-  <div class="tb" id="tA">調查</div><div class="tb" id="tB">丟球</div>
 </div>
 <script>
 'use strict';
@@ -1268,9 +1269,20 @@ addEventListener('blur',()=>heldOrder=[]);
 document.getElementById('title').addEventListener('click',()=>press());
 dEl.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('.opt');if(o&&choiceVisible())DG.sel=+o.dataset.i;press();});
 cEl.addEventListener('click',()=>press());
-document.querySelectorAll('#touch .tb[data-d]').forEach(b=>{const d=b.dataset.d;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(MODAL)return;if(!S.started){startGame();return;}if(PK.on){pickMove(d);return;}if(!dirKey(d))hold(d,true);});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>hold(d,false)));});
+// 手機搖桿：在左半邊任意處按下就出現，拖動方向移動
+const joy=document.getElementById('joy'),jBase=document.getElementById('jBase'),jKnob=document.getElementById('jKnob'),JY={id:null,ox:0,oy:0,dir:null};
+function joySet(d){if(d===JY.dir)return;if(JY.dir)hold(JY.dir,false);JY.dir=d;if(!d)return;
+ if(PK.on){pickMove(d);return;}if(DG.open){dirKey(d);return;}hold(d,true);}
+function joyReset(){JY.id=null;joySet(null);jBase.classList.remove('on');jBase.style.left=jBase.style.top='';jKnob.style.transform='';}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();if(MODAL)return;if(!S.started){startGame();return;}
+ if(CN.active||(DG.open&&!choiceVisible())){press();return;}
+ JY.id=e.pointerId;try{joy.setPointerCapture(e.pointerId);}catch(_){}JY.ox=e.clientX;JY.oy=e.clientY;
+ jBase.style.left=e.clientX+'px';jBase.style.top=e.clientY+'px';jBase.classList.add('on');});
+joy.addEventListener('pointermove',e=>{if(e.pointerId!==JY.id)return;e.preventDefault();
+ let dx=e.clientX-JY.ox,dy=e.clientY-JY.oy;const R=46,dist=Math.hypot(dx,dy);if(dist>R){dx=dx/dist*R;dy=dy/dist*R;}
+ jKnob.style.transform=`translate(${dx}px,${dy}px)`;
+ joySet(dist<14?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));});
+['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,e=>{if(e.pointerId===JY.id)joyReset();}));
 document.getElementById('tA').addEventListener('pointerdown',e=>{e.preventDefault();press();});
 document.getElementById('tB').addEventListener('pointerdown',e=>{e.preventDefault();throwBall();});
 
@@ -1425,7 +1437,7 @@ function wantTrack(){const p=S.phase;
 
 // 生命：右上角五顆心
 const HEART=[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
-function drawHearts(){for(let i=0;i<5;i++){const ox=cv.width-6-(5-i)*10,oy=4,v=clamp(S.hp-i,0,1);
+function drawHearts(){for(let i=0;i<5;i++){const ox=cv.width-6-(5-i)*10-(isTouch?14:0),oy=4,v=clamp(S.hp-i,0,1);
  for(let y=0;y<6;y++)for(let x=0;x<7;x++){if(HEART[y][x]!=='X')continue;const full=v>=1||(v>=.5&&x<=3);R(ox+x,oy+y,1,1,full?'#d02838':'#3a2a3a');}
  R(ox+1,oy+1,1,1,v>=.5?'#f08890':'#4a3a4a');}}
 // 繪製
@@ -1473,17 +1485,23 @@ function render(t){
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.body.classList.add('touch');
 const isLand=()=>innerWidth>innerHeight;
-function fit(){const land=isTouch&&isLand();document.body.classList.toggle('land',land);
- const aw=innerWidth-(land?0:16),ah=innerHeight-(isTouch?(land?6:180):20);let s=Math.min(aw/cv.width,ah/cv.height);if(s>=2)s=Math.floor(s);s=Math.max(s,.5);
+function fit(){
+ // 手機：畫面鋪滿整個螢幕，短邊固定顯示 15 格，長邊依螢幕比例多顯示一些（不變形、不留黑邊）
+ if(isTouch){const W=innerWidth,H=innerHeight,sc=Math.min(W,H)/240,lw=Math.round(W/sc),lh=Math.round(H/sc);
+  if(cv.width!==lw||cv.height!==lh){cv.width=lc.width=lw;cv.height=lc.height=lh;}
+  wrap.style.width=W+'px';wrap.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';
+  wrap.style.fontSize=Math.max(13,Math.round(5.6*sc))+'px';return;}
+ const aw=innerWidth-16,ah=innerHeight-20;let s=Math.min(aw/cv.width,ah/cv.height);if(s>=2)s=Math.floor(s);s=Math.max(s,.5);
  cv.style.width=cv.width*s+'px';cv.style.height=cv.height*s+'px';wrap.style.fontSize=Math.max(12,Math.round(5.5*s))+'px';}
 addEventListener('resize',fit);fit();
 // 手機轉橫向時進入全螢幕（瀏覽器規定要有觸控動作，所以轉向後第一次觸碰時觸發）
-function tryFS(){if(!isTouch||!isLand())return;const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)return;
+function tryFS(){if(!isTouch)return;const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)return;
  const el=d.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;try{const pr=f.call(el);if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}
 function exitFSIfPortrait(){const d=document;if(isTouch&&!isLand()&&(d.fullscreenElement||d.webkitFullscreenElement)){const f=d.exitFullscreen||d.webkitExitFullscreen;if(f)try{const pr=f.call(d);if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}}
 addEventListener('pointerdown',tryFS,true);
-addEventListener('orientationchange',()=>setTimeout(()=>{fit();tryFS();exitFSIfPortrait();},300));
-if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(()=>{fit();tryFS();exitFSIfPortrait();},300));
+addEventListener('orientationchange',()=>setTimeout(fit,300));
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(fit,300));
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,100));
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);requestAnimationFrame(loop);}
