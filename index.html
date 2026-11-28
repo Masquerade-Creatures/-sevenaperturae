@@ -48,6 +48,35 @@
     font:18px monospace;display:flex;align-items:center;justify-content:center;pointer-events:auto;border-radius:6px;touch-action:none}
   #tUp{left:70px;top:0}#tDown{left:70px;top:96px}#tLeft{left:16px;top:48px}#tRight{left:124px;top:48px}
   #tA{right:28px;top:40px;width:68px;height:68px;border-radius:50%}
+  #tB{right:108px;top:84px;font-size:14px;display:none}
+  body.hasball #tB{display:flex}
+  body.modal-open #touch{display:none!important}
+  /* 手機橫向：畫面置中滿高，按鈕疊在兩側 */
+  body.touch.land #wrap{top:50%;transform:translate(-50%,-50%)}
+  body.touch.land #touch{bottom:6px}
+  body.touch.land .tb{opacity:.8}
+  #title .note{margin-top:1.6em;font-size:1em;color:#d8c8e8;letter-spacing:.08em;padding:.5em 1.2em;line-height:1.7;border:2px solid #5a4a72;background:rgba(20,12,30,.7)}
+  body.touch #title .note{font-size:1.35em}
+  #csign{display:none;max-width:11em;max-height:5em;margin-top:.7em;background:#e8dcc0;padding:.2em .6em;border:2px solid #8a7550}
+  .modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,3,8,.72);z-index:5}
+  .modal .panel{background:#120c1c;border:3px solid #8a7550;box-shadow:inset 0 0 0 3px #1a1020;padding:.7em 1em;color:#e0d8ec;max-width:94%;max-height:94%;overflow:auto;box-sizing:border-box}
+  .modal .mt{color:#e8c878;letter-spacing:.3em;text-align:center;margin-bottom:.35em}
+  .modal button{font:inherit;background:#2a1e3a;color:#e0d8ec;border:2px solid #5a4a72;padding:.2em .6em;cursor:pointer;touch-action:manipulation}
+  .modal button:hover,.modal button:active{border-color:#e8c878;color:#f0e0b0}
+  #lock .lrow{display:flex;gap:1.1em;align-items:flex-start}
+  #lock .rules{font-size:.72em;line-height:1.6;color:#b8a8c8}
+  #lock .slots{display:flex;gap:.4em;margin:.45em 0 .2em}
+  #lock .slots span{width:1.5em;height:1.8em;border:2px solid #5a4a72;display:flex;align-items:center;justify-content:center;font-size:1.15em;color:#f0e0b0;background:#0a0612}
+  #lock .lmsg{font-size:.72em;color:#e8a0a8;min-height:1.4em}
+  #lock .hist{font-size:.8em;line-height:1.5;min-height:3em;color:#d8d0e0}
+  #lock .pad{display:grid;grid-template-columns:repeat(3,2.6em);gap:.3em}
+  #lock .pad button{height:2em;padding:0;white-space:nowrap}
+  #lock .pad .wide{grid-column:span 3}
+  #sign .panel{width:32em}
+  #sign .ssub{font-size:.72em;color:#a89cb8;text-align:center}
+  #signpad{display:block;width:100%;aspect-ratio:12/5;background:#e8dcc0 repeating-linear-gradient(180deg,transparent 0 31%,#c8b898 31% 32%);touch-action:none;cursor:crosshair;margin:.45em 0}
+  #sign .btns{display:flex;justify-content:center;gap:.7em}
+  #sign.view [data-a=clear],#sign.view [data-a=ok]{display:none}
 </style>
 </head>
 <body>
@@ -57,13 +86,38 @@
   <div id="roomname"></div>
   <div id="dialog"><div class="name"></div><div class="txt"></div><div class="choices"></div><div class="more">▼</div></div>
   <div id="caption"></div>
-  <div id="cine"><div class="ctxt"></div><div id="pick"></div><div class="hint"></div></div>
-  <div id="title"><h1>假面舞會</h1><div class="sub">— 造物計畫 —</div><div class="start">按任意鍵進入</div></div>
+  <div id="cine"><div class="ctxt"></div><img id="csign" alt=""><div id="pick"></div><div class="hint"></div></div>
+  <div id="title"><h1>假面舞會</h1><div class="sub">— 造物計畫 —</div><div class="start">按任意鍵進入</div>
+    <div class="note">建議使用電腦遊玩<br>若使用手機，推薦將手機轉為橫向遊玩</div></div>
+  <div id="lock" class="modal"><div class="panel">
+    <div class="mt">密碼鎖</div>
+    <div class="lrow">
+      <div class="lcol">
+        <div class="rules">猜四個數字（數字不重複）<br>A：數字對、位置對<br>B：數字對、位置不對</div>
+        <div class="slots"><span></span><span></span><span></span><span></span></div>
+        <div class="lmsg"></div>
+        <div class="hist"></div>
+      </div>
+      <div class="pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok">確認</button>
+        <button data-k="quit" class="wide">放棄</button>
+      </div>
+    </div>
+  </div></div>
+  <div id="sign" class="modal"><div class="panel">
+    <div class="mt">賓客簽名簿</div>
+    <div class="ssub">請用滑鼠或手指，在下方簽下你的名字</div>
+    <canvas id="signpad" width="600" height="250"></canvas>
+    <div class="btns"><button data-a="clear">清除</button><button data-a="cancel">取消</button><button data-a="ok">完成</button></div>
+  </div></div>
 </div>
 <div id="touch">
   <div class="tb" id="tUp" data-d="up">▲</div><div class="tb" id="tDown" data-d="down">▼</div>
   <div class="tb" id="tLeft" data-d="left">◀</div><div class="tb" id="tRight" data-d="right">▶</div>
-  <div class="tb" id="tA">調查</div>
+  <div class="tb" id="tA">調查</div><div class="tb" id="tB">丟球</div>
 </div>
 <script>
 'use strict';
@@ -82,7 +136,9 @@ const flick=(t,s)=>0.5+0.5*Math.sin(t*9+s)*Math.sin(t*5.3+s*2);
 const fl=(t,s)=>flick(t,s)>.5?'#f0c060':'#e09040';
 
 // ================= 狀態 =================
-const S={room:null,key:false,seen:{},looks:{},started:false,phase:'explore',fogSaid:{},fogTalk:0,signed:false,chaseI:0,engulf:0,hp:5,inv:0,flash:0};
+const S={room:null,key:false,seen:{},looks:{},started:false,phase:'explore',fogSaid:{},fogTalk:0,signed:false,chaseI:0,engulf:0,hp:5,inv:0,flash:0,
+ ballQ:0,balls:0,petals:0,read:{},rose:false,roseUsed:false,labOpen:false,secretOpen:false,shelfPressed:false,signImg:null};
+let MODAL=null,NOWT=0;
 const P={x:0,y:0,tx:0,ty:0,dir:'up',moving:false,prog:0,block:false,px:0,py:0};
 const PS={x:0,y:0};
 let particles=[];
@@ -95,7 +151,7 @@ function rect(g,x,y,w,h,ch){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=
 const str=g=>g.map(r=>r.join(''));
 function d(x,y,to,tx,ty,dir,extra){return Object.assign({x,y,to,tx,ty,dir},extra||{});}
 
-const lockBasement={locked:()=>!S.key,lockMsg:['通往地下的石階被一道鐵柵封著。','被上了鎖，宅邸主人大概不希望有人進去吧。']};
+const lockBasement={locked:()=>!S.key,lockMsg:['通往地下的石階被一道鐵柵封著。','被上了鎖，宅邸主人大概不希望有人進去吧。','倒是有個鎖孔，說不定能找到鑰匙……？']};
 
 // 大廳：中央直樓梯
 const HALL_MAP=(()=>{const g=box(20,15);
@@ -107,9 +163,90 @@ const GALLERY_MAP=(()=>{const g=box(22,12);g[5][21]=g[6][21]='D';return str(g);}
 const STORAGE_MAP=(()=>{const g=box(16,12);g[5][0]=g[6][0]='D';return str(g);})();
 const CORRIDOR_MAP=(()=>{const g=box(36,8);rect(g,1,3,34,3,'c');
   g[7][3]=g[7][4]='D';g[3][35]=g[4][35]='D';g[1][18]=g[1][19]='D';return str(g);})();
-const STUDY_MAP=(()=>{const g=box(18,14);g[13][8]=g[13][9]='D';return str(g);})();
+const STUDY_MAP=(()=>{const g=box(18,14);g[13][8]=g[13][9]='D';g[3][17]=g[4][17]='D';return str(g);})();
 const BAR_MAP=(()=>{const g=box(20,15);rect(g,2,6,13,6,'c');g[12][0]=g[13][0]='D';return str(g);})();
-const BASEMENT_MAP=(()=>{const g=box(20,14);g[1][2]='D';return str(g);})();
+const BASEMENT_MAP=(()=>{const g=box(20,14);g[1][2]='D';g[1][16]=g[1][17]='D';return str(g);})();
+const SECRET_MAP=(()=>{const g=box(12,10);g[4][0]=g[5][0]='D';return str(g);})();
+const LAB_MAP=(()=>{const g=box(22,14);g[13][10]=g[13][11]='D';return str(g);})();
+// 空中花園：k=天空 f=花圃 ,=石徑
+const SKY_MAP=[
+ "kkkkkkkkkkkkkkkkkkkkkk",
+ "kkkfff..........fffkkk",
+ "kkff..............ffkk",
+ "kf....,,,,,,,,,,....fk",
+ "kf...,..........,...fk",
+ "k....,..........,....k",
+ "k....,..........,....k",
+ "k..,,,..........,,,..k",
+ "k....,..........,....k",
+ "k....,..........,....k",
+ "kf...,..........,...fk",
+ "kf....,,,,,,,,,,....fk",
+ "kkff......,,......ffkk",
+ "kkkfff....,,....fffkkk",
+ "kkkkkkkk..,,..kkkkkkkk",
+ "kkkkkkkkkkkkkkkkkkkkkk"];
+
+// 引導者／愚昧者
+const GUIDE_LOOK={suit:'#1a1a20',shade:'#121216',pants:'#141418',head:'#141010',shirt:'#e8e4dc',tie:'#8a1020',mask:'half',maskC:'#c8a050'};
+const FOOL_LOOK={suit:'#d8d0c0',shade:'#b8b0a0',pants:'#c8c0b0',head:'#1a1410',shirt:'#1a1a1a',tie:'#c8a050',mask:'grin',maskC:'#141414'};
+const GF=(rm,gx,gy,fx,fy,g,f)=>[{id:'guide_'+rm,k:'npc',x:gx,y:gy,name:'引導者',look:GUIDE_LOOK,text:g},{id:'fool_'+rm,k:'npc',x:fx,y:fy,name:'愚昧者',look:FOOL_LOOK,text:f}];
+
+// 書房密碼鎖
+const LOCK_ANSWER='1748';
+const lockChoices=()=>[{label:'指紋鎖',fn:()=>hurt(3,['妄想偽裝成老大？你可真有自信。'])},{label:'密碼鎖',fn:openLock},{label:'放棄'}];
+function pressBook(){S.shelfPressed=true;openDialog(['你按下那本書，那層書架瞬間變成了密碼鎖，旁邊還有個指紋鎖，你決定……'],'',null,lockChoices());}
+function unlockSecret(){S.secretOpen=true;const e=ROOMS.study.ents.find(e=>e.id==='oddshelf');if(e)e.y=5;
+ openDialog(['喀噠——密碼鎖解開了。','整面書架緩緩向一旁滑開，牆後露出一道窄門，門縫裡透出幽藍的光。']);}
+
+// 跟小羊玩球
+const GOAT='？？？';
+function giveBall(){S.ballQ=3;S.balls=10;updateHUD();
+ openDialog(['「謝謝你陪我玩球！」','「這些送你！我還有好多好多！」','（獲得「十顆塑膠球」）','（按 X 鍵，或點「丟球」按鈕，可以朝面向的方向丟球。）'],GOAT,()=>caption('「塑膠球？不如去丟那些煩人的靈魂吧？」'));}
+
+// 空中花園的十本書
+const BOOKS=[
+ ['守夜的燈','有一盞燈籠，被點亮的那天起就沒有熄過。','它照過無數條小徑，卻從沒看清自己裡面燒的是什麼。','直到某天有人問它：「你累嗎？」\n它才第一次，輕輕晃了一下。'],
+ ['第七個音','音樂盒只會六個音。','造它的人說，第七個要等聽的人自己哼出來。','所以它一直轉、一直轉，等一個願意哼歌的人。'],
+ ['影子的假期','影子向主人請了一天假。','主人在太陽底下站了一整天，第一次覺得自己好輕。','傍晚影子回來了，帶著一身別人的氣味。\n誰都沒有說破。'],
+ ['借來的臉','一個沒有臉的人，向每位賓客借一張面具。','他戴過笑的、哭的、羊角的、鳥喙的。','宴會結束時，他把面具一一歸還。\n鏡子裡，終於留下了一點什麼。'],
+ ['半片翅膀','罐子裡有一隻只有一半的翅膀。','它每晚都在玻璃上拍打，拍出一片細小的霧。','有人說那是失敗品。\n它覺得自己只是還在練習。'],
+ ['名字的重量','她替每一個造物取名字。','名字取得越美，造物就越捨不得離開。','後來她不再取名字了。\n宅邸變得好安靜。'],
+ ['噴泉裡的銅板','噴泉底下躺著許多銅板，每一枚都是一個願望。','它們在水裡慢慢生鏽，彼此低聲交換內容。','最古老的那一枚說：\n「我忘了自己想要什麼，但還記得被拋出去時的光。」'],
+ ['石膏像的表情','石膏像每看見一個新的造物，就換一次表情。','它笑過、皺眉過，也閉過眼睛。','它最想練習的表情是「驕傲」。\n可惜，始終沒有人造出讓它驕傲的東西。'],
+ ['十二點前','落地鐘停在十一點五十九分。','不是壞了，是它不想讓宴會結束。','它知道，十二點一到，\n就會有人永遠留下來。'],
+ ['藍色薔薇','世上本來沒有藍色的薔薇。','有個人想要，於是一片花瓣、一片花瓣地，用故事去染。','染到第十片的時候，薔薇開了。\n那個人卻不在了，只剩下花，還記得被渴望的樣子。'],
+];
+const BOOK_POS=[[9,3],[12,3],[7,5],[14,5],[6,7],[15,7],[7,9],[14,9],[9,10],[12,10]];
+function readBook(i){if(S.read[i])return;S.read[i]=1;S.petals++;updateHUD();
+ if(S.petals>=BOOKS.length){S.rose=true;updateHUD();
+  openDialog(['書頁間落下最後一片藍色的花瓣。','十片花瓣在你掌心浮起，緩緩旋轉、重疊……','一朵藍色薔薇綻放了。','（獲得「藍色薔薇」）']);}
+ else openDialog([`書頁間飄落一片藍色的花瓣。（${S.petals} / ${BOOKS.length}）`]);}
+
+// 地下室的華麗之門
+function openLab(){S.labOpen=true;S.rose=false;S.roseUsed=true;updateHUD();
+ openDialog(['你把藍色薔薇放進藤蔓間的空缺。','藤蔓像是醒了過來，一圈一圈地退開……','門緩緩打開了。']);}
+
+// 實驗室
+const POD_TEXT=[
+ ['培養艙裡泡著一團長滿眼睛的肉塊。','你靠近的時候，所有眼睛同時閉上了。'],
+ ['艙裡蜷著一隻有六條手臂的東西，正在吸吮自己的拇指。','……六隻手都在吸。'],
+ ['艙裡的液體是黑的，只看得見一排牙齒。','它在笑。'],
+ ['艙裡的生物長著羊角與魚尾。','標籤上寫著：『待命名』。'],
+ ['艙裡漂著一片薄薄的影子，沒有主人。','它朝你的方向伸了伸，又縮了回去。'],
+ ['空的培養艙，玻璃從內側裂開了。','地上有一串濕漉漉的腳印，往門口去了。'],
+];
+const FAIL_FILES=[
+ ['抽屜標籤：No.07 仿真人偶娃娃（初版）','為何創造：主人想要一個不吵不鬧、永遠不會長大的孩子。\n失敗理由：它學會了哭，而且停不下來。\n如何銷毀：一刀一刀，讓它安靜。殘骸留在儲藏室，作為提醒。'],
+ ['抽屜標籤：No.12 充氣獨眼海豚（試作）','為何創造：一位賓客想要一個永遠不會沉下去的朋友。\n失敗理由：太輕了，一開門就飄走，至今仍卡在某處的天花板。\n如何銷毀：用針。沒有人捨得，於是只放了氣，摺好收在這裡。'],
+ ['抽屜標籤：No.21 籠中之物','為何創造：一位賓客想要一隻什麼都吃得下的寵物。\n失敗理由：它真的什麼都吃得下，包括欄杆。\n如何銷毀：11/26，由引導者親自處理。方式未記載。'],
+];
+const SUBJECTS=[
+ ['檔案：No.31「管家」','特徵：蜥蜴的頭，筆挺的西裝與高禮帽，泡得一手好咖啡。\n缺陷：無法判斷對方想不想喝咖啡。\n相處方式：接過杯子，說聲謝謝即可。\n排斥：茶。'],
+ ['檔案：No.44「奶奶」','特徵：身體會緩慢融化、再自行凝固，對誰都非常熱情。\n缺陷：擁抱時會黏住對方，約需十分鐘才分得開。\n相處方式：保持一臂距離，稱讚她的帽子。\n排斥：暖氣、吹風機。'],
+ ['檔案：No.52「小羊」','特徵：多足，以驚人的速度爬行，熱愛球類遊戲。\n缺陷：專注力極短，三句話內必定邀人玩球。\n相處方式：陪牠玩一次球，牠會記得你很久。\n排斥：「在忙」這兩個字。'],
+];
+function warp(to,x,y,dir){FD.phase='out';FD.door={to,tx:x,ty:y,dir};}
 
 // 共用台詞
 const T_CANDLE=['與外頭的燈籠相同，你搞不清它發光的原理。罷了，有亮就好，反正你只是想要視線清楚點。'];
@@ -154,6 +291,9 @@ garden:{name:'花園',floor:'grass',amb:.66,dark:'6,10,26',
   {id:'bench',k:'bench',x:5,y:12,w:2,name:'石椅',text:['就是張石椅，或許可以坐著休息一下。'],
    choices:[{label:'坐一下',fn:()=>openDialog(['你在石椅上坐了一會兒。','……然後又站了起來。'])},{label:'離開'}]},
   {id:'mask',k:'groundMask',x:6,y:5,text:['一張被丟在草地上的面具。','內側寫著一個名字，無奈字跡已經被露水暈開，你無法辨別上頭的字。']},
+  ...GF('garden',7,13,12,13,
+   ['「晚安，歡迎來到宅邸的花園。」','「噴泉、雕像、玫瑰叢，都是老大親手挑的。往北走就是大廳，宴會在樓上。」'],
+   ['「噓——別盯著梅杜莎太久，上一個盯太久的客人，現在是那張石椅。」','「開玩笑的啦。石椅是本來就有的。……應該吧。」']),
  ]},
 
 // ---------------- 大廳 ----------------
@@ -170,12 +310,15 @@ hall:{name:'大廳',floor:'marble',wall:'#3a1424',wall2:'#4c1c30',amb:BRIGHT,dar
   {id:'desk_h',k:'desk',x:2,y:11,w:3},
   {id:'guestbook',k:'guestbook',x:2,y:11,z:1,name:'簽名簿',
    text:()=>S.signed?['一本攤開的賓客簽名簿。','最新的一頁上，有你的名字。']:['一本攤開的賓客簽名簿。','每一行都是不同的筆跡，似乎是來訪的賓客簽名。'],
-   choices:()=>S.signed?null:[{label:'簽名',fn:()=>{S.signed=true;openDialog(['你拿起筆，在最新的一頁簽下了名字。']);}},{label:'不簽'}]},
+   choices:()=>S.signed?[{label:'看看簽名',fn:()=>openSign(true)},{label:'離開'}]:[{label:'簽名',fn:()=>openSign(false)},{label:'不簽'}]},
   {id:'invitation',k:'invitation',x:4,y:11,z:1,text:['一張燙金請柬。','『歡迎各位賓客出席本季的造物晚宴。』','『宅邸各處皆可隨意探索，誠摯感謝各位的到來。』']},
   {id:'coatrack',k:'coatrack',x:17,y:11,text:['衣帽架上掛滿面具。','鳥喙、羊角、裂開的瓷臉，做工逼真到你不禁懷疑他是真的。']},
   {id:'candle_hall',k:'candelabra',x:1,y:4,light:{r:42,c:'255,180,100',y:-6},text:T_CANDLE},
   {id:'candle_hall',k:'candelabra',x:18,y:4,light:{r:42,c:'255,180,100',y:-6},text:T_CANDLE},
   {id:'chand_h',k:'chandelier',x:9,y:9,w:2,over:true,solid:false,light:{r:70,c:'255,200,120',y:4}},
+  ...GF('hall',6,9,13,9,
+   ['「這裡是大廳。」','「左邊是畫廊，右邊是儲藏室，中間的樓梯通往二樓長廊。」','「入席之前，別忘了在簽名簿上留下您的名字。」'],
+   ['「那面鏡子照不出你對吧？別擔心，它也照不出我。」','「我們這叫——低調。」']),
  ]},
 
 // ---------------- 畫廊 ----------------
@@ -197,6 +340,9 @@ gallery:{name:'畫廊',floor:'marble',wall:'#1e1a2e',wall2:'#2a2440',amb:BRIGHT,
   {id:'bust_g',k:'bust',x:18,y:9,text:['一尊石膏像，你依稀記得據說摸過它的人，都會在夢裡看見自己造的東西。']},
   {id:'gc1',k:'candle',x:1,y:9,light:{r:36,c:'255,180,100',y:-3}},
   {id:'gc2',k:'candle',x:20,y:2,light:{r:36,c:'255,180,100',y:-3}},
+  ...GF('gallery',17,4,12,9,
+   ['「畫廊收藏的，是歷屆宴會的紀念。」','「每一幅都有人看過，也都有人被看過。」'],
+   ['「我最喜歡那個空畫框。」','「因為每次站在它前面，我都覺得自己是名畫。」']),
  ]},
 
 // ---------------- 儲藏室 ----------------
@@ -211,6 +357,9 @@ storage:{name:'儲藏室',floor:'stone',wall:'#2a2420',wall2:'#342c26',amb:BRIGH
   {id:'mannequin',k:'mannequin',x:8,y:7,text:['一具人台，沒有頭。','你經過時，它的肩膀似乎轉了一點點方向。']},
   {id:'barrels',k:'doll',x:2,y:9,w:2,name:'人偶',text:['一個支離破碎的人偶。','上頭有些許被利器捅傷的痕跡。']},
   {id:'scandle',k:'candle',x:14,y:2,light:{r:30,c:'255,170,90',y:-3}},
+  ...GF('storage',4,5,11,6,
+   ['「儲藏室放的是材料。」','「羽毛、泥，還有一些……還沒分類的東西。請別隨意打開箱子。」'],
+   ['「那個人台每天都換方向，我懷疑它在找自己的頭。」','「如果你看到一顆頭，記得送過來喔，算你功德一件。」']),
  ]},
 
 // ---------------- 二樓長廊 ----------------
@@ -235,8 +384,17 @@ corridor:{name:'二樓長廊',floor:'wood',wall:'#3a1424',wall2:'#4c1c30',amb:BR
    text:['「您是主人的賓客嗎？」','「別太緊張，要來杯咖啡嗎？」']},
   {id:'beak',k:'npc',x:11,y:2,name:'？？？',look:{type:'melt'},
    text:['「噢、奶奶我好久沒看到客人啦！」','「原諒我過於熱情，能給你一個擁抱嗎？」']},
-  {id:'goat',k:'npc',x:16,y:2,w:2,name:'？？？',look:{type:'crawler'},
-   text:['「噢嗨！噢嗨！要陪我玩球嗎？」','「你在忙嗎？在忙吧，好吧，不打擾你啦，掰。」']},
+  {id:'goat',k:'npc',x:16,y:2,w:2,name:GOAT,look:{type:'crawler'},
+   text:()=>S.ballQ===3?['「謝謝你陪我玩球！下次再一起玩喔！」']:S.ballQ===2?['「啊！是我的球！」']:
+    S.ballQ===1?['「球、球滾到那邊去了！長廊的另一頭！」']:['「你在忙嗎？要跟我玩球嗎？」'],
+   choices:()=>S.ballQ===0?[{label:'要',fn:()=>{S.ballQ=1;openDialog(['「好耶！接好囉——」','牠把球用力一拋，球咚咚咚地滾到了長廊的另一側。'],GOAT);}},
+     {label:'在忙',fn:()=>openDialog(['「在忙吧，好吧，不打擾你啦，掰。」'],GOAT)}]:
+    S.ballQ===2?[{label:'把球還給牠',fn:giveBall}]:null},
+  {id:'ball',k:'ball',x:33,y:5,noCount:true,cond:()=>S.ballQ===1,name:'',text:['一顆紅色的塑膠球，滾到了長廊的盡頭。'],
+   choices:[{label:'撿起來',fn:()=>{S.ballQ=2;updateHUD();openDialog(['你撿起了球。']);}},{label:'不撿'}]},
+  ...GF('corridor',26,2,31,6,
+   ['「二樓長廊，連接書房與宴會廳。」','「最近走廊上多了些遊魂。它們沒有惡意，只是不太懂得讓路。」'],
+   ['「遊魂啊？以前也是賓客喔。」','「宴會太好玩，玩到忘記回家。……你可別學。」']),
   {id:'porcelain',k:'npc',x:23,y:5,name:'鹿角面具的賓客',look:{type:'deer',head:'#2a1a14',cloak:'#3a2418',shade:'#2a1810'},
    text:()=>S.looks.porcelain?['「地下室？花園那個嗎？」','「你知道的吧，那裡上了鎖，你最好別太好奇。」']:
     ['「我上一季造的東西逃走了。」','「聽說它現在住在某個孩子的床底下。」','「我很驕傲。」']},
@@ -245,8 +403,15 @@ corridor:{name:'二樓長廊',floor:'wood',wall:'#3a1424',wall2:'#4c1c30',amb:BR
 // ---------------- 書房 ----------------
 study:{name:'書房',floor:'wood',wall:'#16261e',wall2:'#1e3028',amb:BRIGHT,dark:'6,6,10',
  map:STUDY_MAP,
- doors:[d(8,13,'corridor',18,2,'down'),d(9,13,'corridor',19,2,'down')],
+ doors:[d(8,13,'corridor',18,2,'down'),d(9,13,'corridor',19,2,'down'),
+  d(17,3,'secret',1,4,'right',{style:'hidden',locked:()=>!S.secretOpen}),d(17,4,'secret',1,5,'right',{style:'hidden',locked:()=>!S.secretOpen})],
  ents:[
+  {id:'oddshelf',k:'sideshelf',x:16,y:3,h:2,name:'',
+   text:()=>S.secretOpen?['書架被推到了一旁，後方是通往密室的窄門。']:S.shelfPressed?['那層書架變成了密碼鎖，旁邊還有個指紋鎖，你決定……']:['其中一本書的排列有點奇怪，你決定……'],
+   choices:()=>S.secretOpen?null:S.shelfPressed?lockChoices():[{label:'放著不動'},{label:'按下去',fn:pressBook}]},
+  ...GF('study',6,11,12,12,
+   ['「這裡是老大的書房。」','「書架上的書，請隨意翻閱。至於排列——老大有他自己的順序。」'],
+   ['「老大的密碼？我知道啊，四個數字。」','「……什麼？這不算提示嗎？」']),
   {id:'bs1',k:'bookshelf',x:2,y:1,w:3,text:['書架上的書都沒有書名。','抽出其中一本，內頁全是同一句話：\n『賦予它一個名字，給它生命。』']},
   {id:'bs2',k:'bookshelf',x:7,y:1,w:3,text:['《論角的生長方向》','《解剖學與生理學》','《如何讓影子與主體分離》']},
   {id:'bs3',k:'bookshelf',x:12,y:1,w:3,text:['一整排日記，你看不出是誰的，然而字跡都不太相同。','每一本的最後一頁，字跡都突然變得很潦草。']},
@@ -299,11 +464,17 @@ bar:{name:'宴會廳',floor:'warmwood',wallStyle:'hinoki',ceil:'hinoki',amb:BRIG
 // ---------------- 地下室 ----------------
 basement:{name:'地下室',floor:'stone',wallStyle:'stone',wall:'#26222a',amb:.9,dark:'4,2,6',
  map:BASEMENT_MAP,
- doors:[d(2,1,'garden',1,13,'up',{style:'up'})],
+ doors:[d(2,1,'garden',1,13,'up',{style:'up'}),
+  d(16,1,'lab',10,12,'up',{locked:()=>!S.labOpen}),d(17,1,'lab',11,12,'up',{locked:()=>!S.labOpen})],
  ents:[
+  ...GF('basement',4,4,13,4,
+   ['「這裡是地下室，原則上不對賓客開放。」','「既然您拿到了鑰匙，那就請便。只是最裡面那扇門，我們也打不開。」'],
+   ['「地下室的酒，日期全都是今天。」','「所以每天都是新酒，很新鮮吧？……我是不敢喝啦。」']),
   {id:'wineracks',k:'wineracks',x:5,y:1,w:4,text:['酒架上羅列著各式瓶子。','沒有標籤，只有手寫的日期——全都是今天。']},
   {id:'failed',k:'jars',x:11,y:1,w:3,light:{r:20,c:'160,220,140',y:6},text:['一排罐子，泡著沒有完成的東西。','一隻只有一半的翅膀。一張還在眨眼的嘴。','標籤寫著：『Ｆ』。']},
-  {id:'irondoor',k:'irondoor',x:16,y:1,w:2,text:['一扇鐵門，比宅邸裡任何一扇門都厚。','門後傳來一些滴滴答答的聲音，你聽不到更多。']},
+  {id:'irondoor',k:'irondoor',x:16,y:1,w:2,name:'',light:()=>({r:S.labOpen?40:26,c:S.labOpen?'200,235,240':'120,190,130',y:2}),solid:()=>!S.labOpen,
+   text:()=>S.labOpen?['門敞開著，藤蔓間的藍色薔薇微微發光。','門後透出冷白色的光。']:['華麗的門，上頭有藤蔓纏繞，唯獨缺一朵花……'],
+   choices:()=>(!S.labOpen&&S.rose)?[{label:'放上藍色薔薇',fn:openLab},{label:'先不要'}]:null},
   {id:'circle',k:'circle',x:8,y:6,w:3,h:3,solid:false,floor:true,light:{r:30,c:'200,40,60',y:24},text:['地上畫著一個圓。','線條是暗紅色的，圓心空著，大小剛好能站一個人。\n或者一團霧。']},
   {id:'slab',k:'slab',x:14,y:8,w:3,text:['石台上蓋著一塊布，底下的形狀說不出是什麼。','布的邊緣露出一根爪子。','它動了一下——明明是地下室，哪來的風？']},
   {id:'ledger',k:'ledger',x:3,y:10,text:['講台上攤著一本名冊。','寫了些名字，每一個卻都被劃掉了。','你翻到後方，還空著些許欄位，旁邊的筆已經沾好了墨。']},
@@ -311,11 +482,60 @@ basement:{name:'地下室',floor:'stone',wallStyle:'stone',wall:'#26222a',amb:.9
   {id:'bc1',k:'candle',x:7,y:5,light:{r:34,c:'255,160,80',y:-3}},
   {id:'bc2',k:'candle',x:11,y:9,light:{r:34,c:'255,160,80',y:-3}},
  ]},
+
+// ---------------- 密室（書房後） ----------------
+secret:{name:'密室',floor:'stone',wallStyle:'stone',wall:'#26222a',amb:.82,dark:'4,4,14',
+ map:SECRET_MAP,
+ doors:[d(0,4,'study',16,3,'left'),d(0,5,'study',16,4,'left')],
+ ents:[
+  {id:'portal_s',k:'circle',col:'90,150,255',portal:true,x:5,y:4,w:3,h:3,solid:false,floor:true,light:{r:42,c:'110,160,255',y:24},name:'法陣',
+   text:['地上刻著一個發著藍光的法陣，紋路像水一樣緩緩流動。','站在旁邊，能感覺到有風從底下往上吹。'],
+   choices:[{label:'踏入法陣',fn:()=>warp('sky',10,13,'up')},{label:'離開'}]},
+  {id:'s_shelf',k:'bookshelf',x:2,y:1,w:3,text:['積滿灰塵的書架，書脊上只寫著年份。','最新的一本，年份是今年。']},
+  {id:'s_desk',k:'writingdesk',x:7,y:2,w:3,text:['桌上攤著一本手記，字跡和書房那封信一樣。','『花在故事裡。故事在天上。』','『門，在最底下等著。』']},
+  {id:'sc1',k:'candle',x:1,y:2,light:{r:30,c:'255,170,90',y:-3}},
+  {id:'sc2',k:'candle',x:10,y:2,light:{r:30,c:'255,170,90',y:-3}},
+  ...GF('secret',2,7,9,7,
+   ['「……您找到這裡了。」','「這間密室只有老大會來。中間的法陣通往空中花園，請小心腳步。」'],
+   ['「密碼猜對啦？厲害厲害。」','「我上次猜了五次都錯，少了三顆心——你看得出來嗎？」']),
+ ]},
+
+// ---------------- 空中花園 ----------------
+sky:{name:'空中花園',floor:'skygrass',amb:.3,dark:'44,36,78',
+ map:SKY_MAP,
+ doors:[],
+ ents:[
+  {id:'portal_k',k:'circle',col:'90,150,255',portal:true,x:9,y:12,w:3,h:3,solid:false,floor:true,light:{r:40,c:'110,160,255',y:24},name:'法陣',
+   text:['發著藍光的法陣，通往宅邸裡的密室。'],choices:[{label:'踏入法陣',fn:()=>warp('secret',6,5,'down')},{label:'留下'}]},
+  {id:'pedestal',k:'gazebo',x:9,y:6,w:4,h:3,name:'涼亭',light:()=>({r:52+S.petals*2,c:'235,232,255',y:18}),
+   text:()=>(S.rose||S.roseUsed)?['白色的涼亭，圓頂下垂著薄紗。','中央的石台空了，只剩下淡淡的藍光。']:
+    ['一座白色的涼亭，圓頂下垂著薄紗，風一吹就輕輕晃動。','涼亭中央的石台上有一個花形的凹槽，周圍刻著十道細紋，像是在等著被什麼填滿。']},
+  ...BOOKS.map((b,i)=>({id:'book'+i,k:'floatbook',bi:i,x:BOOK_POS[i][0],y:BOOK_POS[i][1],name:`〈${b[0]}〉`,
+   light:()=>S.read[i]?null:{r:18,c:'140,170,255',y:2},
+   text:()=>S.read[i]?['這本書已經讀過了，書頁安靜地闔著。']:b.slice(1),after:()=>readBook(i)})),
+  ...GF('sky',3,5,18,5,
+   ['「空中花園，宅邸最高的地方。」','「中庭那些漂浮的書，每一本都藏著一個故事。讀完了，花就會願意把花瓣交給您。」'],
+   ['「從這裡往下看，宅邸好小喔。」','「不要往邊邊走啦，掉下去我可不負責撿。」']),
+ ]},
+
+// ---------------- 實驗室（地下室鐵門後） ----------------
+lab:{name:'實驗室',floor:'labtile',wallStyle:'lab',amb:.6,dark:'4,10,12',
+ map:LAB_MAP,
+ doors:[d(10,13,'basement',16,2,'down'),d(11,13,'basement',17,2,'down')],
+ ents:[
+  ...[2,4,6,15,17,19].map((x,i)=>({id:'pod'+i,k:'pod',v:i,x,y:2,name:'培養艙',light:i<5?{r:22,c:'90,220,160',y:0}:null,text:POD_TEXT[i]})),
+  ...FAIL_FILES.map((f,i)=>({id:'fail'+i,k:'filecab',red:true,x:2+i*2,y:9,name:'失敗檔案櫃',text:f})),
+  ...SUBJECTS.map((f,i)=>({id:'subj'+i,k:'filecab',x:15+i*2,y:9,name:'實驗體資料',text:f})),
+  {id:'labslab',k:'slab',x:9,y:5,w:4,name:'手術台',flat:true,text:['手術台上鋪著一張乾淨的白布。','白布底下……什麼也沒有。','只是那個尺寸，剛好能躺下一個人。']},
+  ...GF('lab',5,11,16,11,
+   ['「這裡是實驗室。」','「培養艙裡是還在成長的孩子，檔案櫃裡是……沒長好的。」','「請保持安靜，牠們淺眠。」'],
+   ['「你看那個艙，它在對你揮手耶！」','「……喔，那是觸手。不是手。」']),
+ ]},
 };
 
 for(const k in ROOMS){const r=ROOMS[k];r.id=k;r.H=r.map.length;r.W=Math.max(...r.map.map(s=>s.length));
   r.map=r.map.map(s=>s.padEnd(r.W,'#'));r.ents.forEach(e=>{e.w=e.w||1;e.h=e.h||1;});}
-const ALL_IDS=new Set();for(const k in ROOMS)ROOMS[k].ents.forEach(e=>{if(e.text)ALL_IDS.add(e.id);});
+const ALL_IDS=new Set();for(const k in ROOMS)ROOMS[k].ents.forEach(e=>{if(e.text&&!e.noCount)ALL_IDS.add(e.id);});
 const TOTAL=ALL_IDS.size;
 
 const INTRO=['鐵門在你身後打開了。','你低頭，看不見自己的手——\n只有一團霧，你的身後似乎還跟著另一團……是什麼阿？','（方向鍵 / WASD 移動，Z / 空白鍵 / Enter 調查，M 開關音樂）'];
@@ -333,6 +553,9 @@ const FOG_ROOM={
  study:['「好多書，可惜我沒有眼睛能看……你知道的，我能用其他感知。」','「小心牆上那張嘴。」'],
  bar:['「看來這就是宴會廳啦，你想好今晚要造什麼了嗎？」','「我啊……我早就想好了喔。」'],
  basement:['「我不喜歡這裡。」','「……我好像，來過這裡。」'],
+ secret:['「這裡好安靜……連灰塵都不敢落下。」','「那個法陣在呼吸，你聽到了嗎？」'],
+ sky:['「好高……原來宅邸上面還有天空。」','「那些書在飛呢，它們也被賦予了生命嗎？」'],
+ lab:['「好冷。」','「……這裡的味道，我記得。」'],
 };
 // 在各房間主動跟霧說話
 const FOG_TALK={
@@ -344,6 +567,9 @@ const FOG_TALK={
  study:'「你會寫字嗎？可以幫我寫一個名字嗎？」',
  bar:'「快了，就快了。」',
  basement:'「你說，那本名冊的空欄，是留給誰的？」',
+ secret:'「被藏起來的房間，是不是也在等人發現它？」',
+ sky:'「如果我有花瓣，我想要藍色的。」',
+ lab:'「如果我沒長好，你也會把我放進櫃子裡嗎？」',
 };
 const GARDEN_REALIZE=['你才意識到，那團霧興許是你的意念，從一開始就跟著你，\n然而此刻，你賦予了它意義……\n這是如此沉重的事情嗎？',
  '只見那團霧靠近你、又靠近你，你是他的造物主，又為何他能輕易傷害你？',
@@ -372,11 +598,17 @@ const FLOOR={
  wood(x,y,sx,sy){R(sx,sy,16,16,'#34200f');for(let r=0;r<4;r++){R(sx,sy+r*4+3,16,1,'#24150a');R(sx+((hash(x,y,r+3)*16)|0),sy+r*4,1,3,'#24150a');}},
  warmwood(x,y,sx,sy){R(sx,sy,16,16,'#4a2e16');for(let r=0;r<4;r++){R(sx,sy+r*4+3,16,1,'#3a220e');R(sx+((hash(x,y,r+3)*16)|0),sy+r*4,1,3,'#3a220e');}},
  balcony(x,y,sx,sy){R(sx,sy,16,16,'#2a1a10');for(let r=0;r<4;r++){R(sx,sy+r*4+3,16,1,'#1e1208');R(sx+((hash(x,y,r+3)*16)|0),sy+r*4,1,3,'#1e1208');}},
+ skygrass(x,y,sx,sy){R(sx,sy,16,16,'#a6a2c0');for(let i=0;i<5;i++)R(sx+hash(x,y,i)*15,sy+hash(x,y,i+5)*14,1,2,i%2?'#bcb8d4':'#928eae');
+  if(hash(x,y,21)>.7)R(sx+hash(x,y,22)*13,sy+hash(x,y,23)*13,2,2,['#f8f4ff','#ecc8dc','#a8c0f0'][Math.floor(hash(x,y,24)*3)]);},
+ labtile(x,y,sx,sy){R(sx,sy,16,16,(x+y)%2?'#2a3038':'#262c34');R(sx,sy+15,16,1,'#1a1e24');R(sx+15,sy,1,16,'#1a1e24');
+  if(hash(x,y,6)>.85)R(sx+3+hash(x,y,7)*8,sy+4+hash(x,y,8)*8,3,2,'rgba(120,200,140,.25)');},
  stone(x,y,sx,sy){R(sx,sy,16,16,'#22202a');R(sx,sy+15,16,1,'#16141c');R(sx+15,sy,1,16,'#16141c');if(hash(x,y,4)>.5)R(sx+4,sy+6,3,1,'#2a2832');},
 };
 function wallFace(room,sx,sy,x){
  if(room.wallStyle==='hinoki'){R(sx,sy,16,16,'#8a6238');for(let i=0;i<5;i++)R(sx,sy+1+i*3,16,1,(i+x)%2?'#7a5430':'#94703f');
   R(sx+((x%2)?0:8),sy,1,11,'#5e3e1e');R(sx,sy,16,1,'#b08a50');R(sx,sy+11,16,5,'#4a2e16');R(sx,sy+11,16,1,'#a07a48');return;}
+ if(room.wallStyle==='lab'){R(sx,sy,16,16,'#3a4048');R(sx,sy+3,16,1,'#4a525a');R(sx,sy+8,16,1,'#2a3036');R(sx+(x%2?0:8),sy,1,11,'#2a3036');
+  R(sx,sy+1,16,1,'#5a646e');if(x%5===0){R(sx+5,sy,3,11,'#4a545e');R(sx+5,sy,1,11,'#6a747e');}R(sx,sy+11,16,5,'#22262c');R(sx,sy+11,16,1,'#5a646e');return;}
  if(room.wallStyle==='stone'){R(sx,sy,16,16,'#2a2630');for(let r=0;r<4;r++){R(sx,sy+r*4+3,16,1,'#1a1820');R(sx+((r+x)%2?2:10),sy+r*4,1,3,'#1a1820');}
   if(hash(x,1,3)>.5)R(sx+hash(x,2,4)*12,sy+12,3,1,'#2a3a24');return;}
  R(sx,sy,16,16,room.wall);R(sx,sy,16,1,'#5a4528');
@@ -390,7 +622,8 @@ function drawTile(room,x,y,sx,sy){
  switch(ch){
  case '.':FLOOR[room.floor](x,y,sx,sy);break;
  case 'b':FLOOR.balcony(x,y,sx,sy);break;
- case ',':R(sx,sy,16,16,'#34302a');for(let i=0;i<6;i++)R(sx+hash(x,y,i+10)*15,sy+hash(x,y,i+20)*15,1,1,i%2?'#4a4640':'#24201c');break;
+ case ',':if(room.floor==='skygrass'){R(sx,sy,16,16,'#c8c0d2');for(let i=0;i<6;i++)R(sx+hash(x,y,i+10)*15,sy+hash(x,y,i+20)*15,1,1,i%2?'#e0dae8':'#aaa2b8');break;}
+  R(sx,sy,16,16,'#34302a');for(let i=0;i<6;i++)R(sx+hash(x,y,i+10)*15,sy+hash(x,y,i+20)*15,1,1,i%2?'#4a4640':'#24201c');break;
  case 'c':{const c=room.rug||RUG;R(sx,sy,16,16,c.base);
   if((x+y)%2==0){R(sx+7,sy+6,2,4,c.dot);R(sx+6,sy+7,4,2,c.dot);}else{R(sx+3,sy+3,2,2,c.dot2);R(sx+11,sy+11,2,2,c.dot2);}
   const g=c.border;if(m[y][x-1]!=='c')R(sx,sy,3,16,g);if(m[y][x+1]!=='c')R(sx+13,sy,3,16,g);
@@ -398,6 +631,14 @@ function drawTile(room,x,y,sx,sy){
  case 'h':R(sx,sy,16,16,'#0c1a0e');for(let i=0;i<8;i++)R(sx+hash(x,y,i)*14,sy+hash(x,y,i+9)*14,2,2,'#183018');
   if(!m[y-1]||m[y-1][x]!=='h'){R(sx,sy,16,3,'#22401e');R(sx+hash(x,y,3)*12,sy+1,3,1,'#2e5228');}break;
  case 'W':castleWall(x,sx,sy);break;
+ case 'k':{R(sx,sy,16,16,room.floor==='skygrass'?'#4c4a86':'#0b1236');
+  for(let i=0;i<2;i++)if(hash(x,y,i+30)>.55){const a=.3+.6*Math.abs(Math.sin(NOWT*1.3+hash(x,y,i+40)*9));R(sx+hash(x,y,i+50)*15,sy+hash(x,y,i+60)*15,1,1,`rgba(220,230,255,${a.toFixed(2)})`);}
+  if(hash(x,y,70)>.72){R(sx+((NOWT*2+x*7)%6|0),sy+6,12,3,'rgba(235,230,255,.22)');R(sx+3+((NOWT*2+x*7)%6|0),sy+5,6,1,'rgba(235,230,255,.18)');}
+  const up=m[y-1]&&m[y-1][x];if(up&&up!=='k'){R(sx,sy,16,5,'#8e8098');R(sx,sy+5,16,2,'#6e6078');R(sx+hash(x,y,3)*12,sy+7,2,3,'#6e6078');R(sx+hash(x,y,5)*12,sy+6,1,5,'#8aa88e');}
+  break;}
+ case 'f':FLOOR.skygrass(x,y,sx,sy);R(sx+1,sy+3,14,12,'#7e8e8c');R(sx+1,sy+3,14,1,'#a4b4ae');
+  for(let i=0;i<7;i++){const fx=sx+2+hash(x,y,i)*11,fy=sy+4+hash(x,y,i+7)*9,c=['#f8f4ff','#f0d0e0','#a8c0f0','#ffffff','#e8c8f0'][Math.floor(hash(x,y,i+3)*5)];R(fx,fy+2,1,2,'#5e7a66');R(fx,fy,2,2,c);}
+  break;
  case '#':
   if(room.ceil==='hinoki'){R(sx,sy,16,16,'#7a5630');for(let i=0;i<4;i++)R(sx+i*4+((y%2)*2),sy,1,16,'#684828');if(hash(x,y,2)>.7)R(sx+6,sy+7,2,2,'#5a3c1e');R(sx,sy+15,16,1,'#4a3018');break;}
   R(sx,sy,16,16,'#0c0812');if(m[y+1]&&!'#|D'.includes(m[y+1][x]))R(sx,sy+14,16,2,'#241a2c');break;
@@ -413,6 +654,8 @@ function drawTile(room,x,y,sx,sy){
 }
 function drawDoor(room,x,y,sx,sy){
  const m=room.map,door=doorAt(x,y);
+ if(door&&door.style==='hidden'&&door.locked()){R(sx,sy,16,16,'#0c0812');return;}
+ if(door&&door.style==='hidden'){R(sx,sy,16,16,'#050308');R(sx,sy,3,16,'#3a2a1a');R(sx+3,sy,4,16,'rgba(90,140,255,.25)');return;}
  if(door&&door.style==='down'){FLOOR[room.floor](x,y,sx,sy);R(sx+1,sy+1,14,14,'#3a3644');
   for(let i=0;i<4;i++){R(sx+2+i,sy+2+i*3,12-i*2,3,['#2e2a36','#24202c','#1a1620','#0e0c12'][i]);}
   if(door.locked&&door.locked()){for(let i=0;i<5;i++)R(sx+2+i*3,sy+1,1,14,'#5a5a64');R(sx+1,sy+5,14,1,'#5a5a64');R(sx+6,sy+7,4,3,'#8a8a90');}return;}
@@ -493,6 +736,14 @@ function drawFog(sx,sy,t,mode){
  const ea=(.35+.4*flick(t*.5,7)).toFixed(2),ec=red?`rgba(150,10,30,${ea})`:`rgba(20,10,30,${ea})`;
  R(ox-4*big,oy-2*big,2*big,big,ec);R(ox+2*big,oy-2*big,2*big,big,ec);
 }
+function drawGhost(g,sx,sy,t){const al=(1-g.fade)*(.55+.15*Math.sin(t*3+g.id)),ox=sx+3,oy=sy-4+Math.round(Math.sin(t*2.4+g.id*1.7)*1.5)-Math.round(g.fade*8);
+ const c=`rgba(190,230,215,${al.toFixed(2)})`,c2=`rgba(140,195,185,${(al*.8).toFixed(2)})`,dk=`rgba(16,8,26,${al.toFixed(2)})`;
+ R(sx+4,sy+13,8,2,`rgba(0,0,0,${(.25*al).toFixed(2)})`);
+ R(ox+2,oy,6,1,c);R(ox+1,oy+1,8,2,c);R(ox,oy+3,10,6,c);R(ox,oy+9,10,1,c2);
+ for(let i=0;i<5;i++){const l=2+((Math.floor(t*6)+i+g.id)%3);R(ox+i*2,oy+10,2,l,i%2?c2:c);}
+ const w=Math.round(Math.sin(t*3+g.id));R(ox-2,oy+5+w,2,1,c);R(ox+10,oy+5-w,2,1,c);
+ const ey=(g.charge||g.wind>0)?`rgba(210,40,60,${al.toFixed(2)})`:dk;R(ox+2,oy+3,2,3,ey);R(ox+6,oy+3,2,3,ey);R(ox+4,oy+7,2,2,dk);
+ if(g.wind>0){R(ox+4,oy-8,2,4,'#f0d080');R(ox+4,oy-3,2,1,'#f0d080');}}
 function drawSuit(e,sx,sy,t){
  const L=e.look,pace=L.pace?Math.round(Math.sin(t*.7)*5):0,ox=sx+2+pace,oy=sy-3;
  R(sx+3+pace,sy+13,10,2,'rgba(0,0,0,.35)');
@@ -579,6 +830,20 @@ const DRAW={
   for(let i=0;i<7;i++){const o=(t*16+i*5)%9;R(sx+24+i*2.6,sy+6+o,1,2,'rgba(170,210,240,.85)');}
   for(let i=0;i<9;i++){const o=(t*18+i*4)%14;R(sx+17+i*3.6,sy+20+o,1,2,'rgba(170,210,240,.85)');}
   R(sx+31,sy-12+((t*10)%3|0),2,2,'rgba(210,235,250,.9)');},
+ gazebo(e,sx,sy,t){
+  R(sx+1,sy+30,62,14,'#cfcbd8');R(sx+1,sy+30,62,2,'#f0ecf6');R(sx+1,sy+42,62,2,'#a8a4b8');
+  R(sx+22,sy+44,20,4,'#bdb8ca');R(sx+22,sy+44,20,1,'#e4e0ec');
+  for(const px of [14,46])R(sx+px,sy-4,3,34,'#d0ccdc');
+  const cx=sx+32;R(cx-7,sy+14,14,16,'#bab4c8');R(cx-9,sy+12,18,3,'#e8e4f0');R(cx-9,sy+12,18,1,'#ffffff');R(cx-8,sy+28,16,2,'#a4a0b4');
+  if(!S.rose&&!S.roseUsed){R(cx-3,sy+11,6,2,'#6a6680');for(let i=0;i<S.petals;i++){const an=t*.8+i/10*Math.PI*2;R(cx+Math.round(Math.cos(an)*11)-1,sy+4+Math.round(Math.sin(an)*4),2,2,i%2?'#5a8ae8':'#8ab0ff');}}
+  else R(cx-3,sy+11,6,2,'rgba(120,160,255,.8)');
+  for(let k=0;k<3;k++){const x0=[sx+8,sx+18,sx+49][k],w=[6,28,6][k];for(let i=0;i<w;i+=2){const a=(.18+.1*Math.sin(t*1.2+i*.6+k)).toFixed(2);R(x0+i,sy-4,1,9+Math.round(Math.sin(t*1.5+i*.4+k)*2),`rgba(250,246,255,${a})`);}}
+  for(const px of [4,56]){R(sx+px,sy-6,4,38,'#f2eef8');R(sx+px+3,sy-6,1,38,'#c4c0d4');R(sx+px-1,sy+30,6,2,'#e0dcea');R(sx+px-1,sy-6,6,2,'#e0dcea');}
+  const behind=P.y<e.y&&P.y>=e.y-3&&P.x>=e.x-1&&P.x<=e.x+e.w;if(behind)ctx.globalAlpha=.45;
+  R(sx-2,sy-10,68,5,'#ece8f4');R(sx-2,sy-6,68,1,'#b8b2cc');for(let i=0;i<9;i++)R(sx+i*8,sy-5,4,2,'#ece8f4');
+  for(let r=0;r<8;r++){const w=Math.round(60-r*r*.9-r*2);R(sx+32-Math.round(w/2),sy-12-r*2,w,2,r%2?'#e2ddef':'#f4f0fa');}
+  R(sx+31,sy-31,2,4,'#c8a050');R(sx+30,sy-33,4,2,'#e0c070');
+  for(let i=0;i<16;i++){const x=sx+hash(i,5)*62,y=sy-10+hash(i,6)*5;R(x,y,2,1,'#7a9a7a');if(i%2)R(x,y-1,1,1,i%4===1?'#f0c8dc':'#fff8ff');}ctx.globalAlpha=1;},
  angel(e,sx,sy){R(sx+3,sy+10,10,6,'#34323c');R(sx+2,sy+9,12,2,'#4a4852');R(sx+6,sy-2,4,11,'#6a6874');R(sx+6,sy-7,4,4,'#7a7884');
   R(sx+2,sy-4,4,7,'#56545e');R(sx+10,sy-4,4,7,'#56545e');R(sx+1,sy-3,1,4,'#56545e');R(sx+14,sy-3,1,4,'#56545e');},
  statueAir(e,sx,sy,t){R(sx+3,sy+10,10,6,'#34323c');R(sx+2,sy+9,12,2,'#4a4852');R(sx+6,sy-2,4,11,'#6a6874');R(sx+6,sy-7,4,4,'#7a7884');
@@ -710,15 +975,59 @@ const DRAW={
  // ---- 地下室 ----
  wineracks(e,sx,sy){const W=e.w*TS;R(sx,sy-12,W,28,'#2a1a0e');for(let y=0;y<6;y++)for(let x=0;x<W/4;x++){R(sx+x*4,sy-12+y*4+3,4,1,'#1a1008');
    R(sx+x*4+1,sy-11+y*4,2,2,hash(x,y,e.x)>.25?'#2a0a10':'#1a1008');}},
- irondoor(e,sx,sy,t){const W=e.w*TS;R(sx+1,sy-4,W-2,20,'#2a2a30');R(sx+1,sy-4,W-2,1,'#3a3a42');for(let i=0;i<4;i++)R(sx+3,sy-1+i*4,W-6,1,'#1e1e24');
-  [[3,-2],[W-5,-2],[3,12],[W-5,12]].forEach(([a,b])=>R(sx+a,sy+b,2,2,'#4a4a54'));
-  const beat=Math.max(0,Math.sin(t*2.2))**8+Math.max(0,Math.sin(t*2.2-0.6))**8*.6;R(sx+2,sy+15,W-4,1,`rgba(220,40,50,${(.15+beat*.8).toFixed(2)})`);},
- circle(e,sx,sy,t){const cx=sx+24,cy=sy+24,a=(.45+.25*Math.sin(t*1.5)).toFixed(2);ctx.fillStyle=`rgba(140,20,30,${a})`;
+ irondoor(e,sx,sy,t){const W=e.w*TS,open=S.labOpen,cx=sx+W/2;
+  R(sx-1,sy-9,W+2,25,'#5a4420');R(sx+2,sy-12,W-4,3,'#5a4420');R(sx+5,sy-14,W-10,2,'#5a4420');
+  R(sx,sy-8,W,1,'#a08040');R(sx+3,sy-11,W-6,1,'#a08040');
+  if(open){R(sx+2,sy-8,W-4,24,'#9ab0b8');R(sx+5,sy-8,W-10,24,'#c8dce0');R(sx+9,sy-6,W-18,22,'#e8f4f4');
+   R(sx+1,sy-8,3,24,'#2c2a36');R(sx+W-4,sy-8,3,24,'#2c2a36');R(sx+3,sy+15,W-6,1,'rgba(200,240,240,.6)');}
+  else{R(sx+1,sy-8,W-2,24,'#1e1c26');R(sx+2,sy-7,W/2-3,23,'#2c2a36');R(sx+W/2+1,sy-7,W/2-3,23,'#2c2a36');R(cx-1,sy-8,2,24,'#141218');
+   for(const px of [sx+4,cx+3]){R(px,sy-4,W/2-7,7,'#24222c');R(px,sy+6,W/2-7,7,'#24222c');R(px,sy-4,W/2-7,1,'#6a5428');R(px,sy+6,W/2-7,1,'#6a5428');}
+   R(cx-3,sy+3,1,3,'#c8a050');R(cx+2,sy+3,1,3,'#c8a050');}
+  for(let k=0;k<26;k++){const yy=sy+15-k,w=Math.round(Math.sin(k*.7+t*.6)*1.2);R(sx-1+w,yy,2,1,'#2e5a2a');R(sx+W-1-w,yy,2,1,'#2e5a2a');
+   if(k%5===2){R(sx+1+w,yy,2,1,'#4a8a3a');R(sx+W-3-w,yy,2,1,'#4a8a3a');}}
+  for(let k=0;k<W+2;k++){const yy=sy-12+Math.round(Math.sin(k*.5+t*.6)*1.5);R(sx-1+k,yy,1,2,'#2e5a2a');if(k%6===3)R(sx-1+k,yy-1,2,1,'#4a8a3a');}
+  R(cx-4,sy-17,8,7,'#2e5a2a');R(cx-3,sy-18,6,1,'#2e5a2a');R(cx-3,sy-10,6,1,'#2e5a2a');
+  if(open){R(cx-3,sy-16,6,5,'#3a5ac8');R(cx-2,sy-17,4,1,'#5a8ae8');R(cx-2,sy-15,4,3,'#6a9af0');R(cx-1,sy-14,2,1,'#c8d8ff');}
+  else R(cx-2,sy-15,4,3,'#08080c');},
+ circle(e,sx,sy,t){const cx=sx+24,cy=sy+24,a=(.45+.25*Math.sin(t*1.5)).toFixed(2);ctx.fillStyle=`rgba(${e.col||'140,20,30'},${a})`;
+  if(e.portal){for(let i=0;i<8;i++){const an=t*.9+i/8*Math.PI*2,rr=6+((t*5+i*3)%12);ctx.fillRect(Math.round(cx+Math.cos(an)*rr),Math.round(cy+Math.sin(an)*rr*.8-((t*8+i*5)%10)),1,1);}}
   for(let i=0;i<64;i++){const an=i/64*Math.PI*2;ctx.fillRect(Math.round(cx+Math.cos(an)*20),Math.round(cy+Math.sin(an)*20),1,1);ctx.fillRect(Math.round(cx+Math.cos(an)*14),Math.round(cy+Math.sin(an)*14),1,1);}
   for(let i=0;i<5;i++){const an=i/5*Math.PI*2-Math.PI/2,bn=((i+2)%5)/5*Math.PI*2-Math.PI/2;
    for(let s=0;s<=12;s++){const k=s/12;ctx.fillRect(Math.round(cx+(Math.cos(an)*(1-k)+Math.cos(bn)*k)*14),Math.round(cy+(Math.sin(an)*(1-k)+Math.sin(bn)*k)*14),1,1);}}},
  slab(e,sx,sy){const W=e.w*TS;R(sx+1,sy+4,W-2,8,'#4a4652');R(sx+1,sy+4,W-2,1,'#5a5662');R(sx+3,sy+12,3,4,'#3a3642');R(sx+W-6,sy+12,3,4,'#3a3642');
+  if(e.flat){R(sx+3,sy+2,W-6,6,'#d8dcdc');R(sx+3,sy+2,W-6,1,'#f0f4f4');R(sx+3,sy+8,W-6,1,'#a8b0b0');return;}
   R(sx+6,sy,W-12,8,'#a8a2a0');R(sx+10,sy-2,12,3,'#a8a2a0');R(sx+W-8,sy+6,3,2,'#5a4a4a');R(sx+W-6,sy+8,1,2,'#3a2a2a');},
+ ball(e,sx,sy,t){const b=Math.abs(Math.sin(t*3))*2|0;R(sx+5,sy+12,6,2,'rgba(0,0,0,.35)');R(sx+5,sy+6-b,6,6,'#c83030');R(sx+6,sy+5-b,4,1,'#c83030');R(sx+6,sy+12-b,4,1,'#c83030');
+  R(sx+6,sy+6-b,2,2,'#f08080');R(sx+5,sy+9-b,6,1,'#f0e0d0');},
+ sideshelf(e,sx,sy){const H=e.h*TS,pal=['#5a1a1a','#1a3a2a','#2a2a4a','#6a5030','#3a1a3a'];R(sx+3,sy-10,13,H+10,'#2a1810');R(sx+3,sy-10,13,1,'#4a2c18');R(sx+3,sy-10,1,H+10,'#3a2214');
+  for(let r=0;r<4;r++){const yb=sy-8+r*10;R(sx+4,yb+8,12,1,'#4a2c18');for(let k=0;k<5;k++){const o=(hash(k,r,e.x)*3)|0;R(sx+5+k*2,yb+1+o,2,7-o,pal[(k+r)%5]);}}
+  if(S.secretOpen)return;
+  if(S.shelfPressed){R(sx+5,sy+3,9,7,'#3a3a44');R(sx+5,sy+3,9,1,'#6a6a74');for(let i=0;i<4;i++)R(sx+6+i*2,sy+5,1,2,'#e8c878');R(sx+6,sy+12,5,5,'#4a6a8a');R(sx+7,sy+13,3,3,'#8ab0d0');}
+  else{R(sx+1,sy+5,4,6,'#c8a050');R(sx+1,sy+5,4,1,'#e0c070');}},
+ floatbook(e,sx,sy,t){const read=S.read[e.bi],b=Math.round(Math.sin(t*1.6+e.bi*.9)*2),ox=sx+3,oy=sy-6+b,cv=['#6a2a3a','#2a4a6a','#4a3a6a','#2a5a4a','#6a4a2a'][e.bi%5];
+  R(sx+4,sy+13,8,2,'rgba(0,0,0,.3)');
+  if(read){R(ox+1,oy+3,8,6,cv);R(ox+1,oy+3,8,1,'#c8a050');R(ox+9,oy+3,1,6,'#d8d0b8');}
+  else{R(ox-1,oy+2,12,7,cv);R(ox,oy+2,5,6,'#e8e0c8');R(ox+6,oy+2,5,6,'#e8e0c8');R(ox+5,oy+2,1,7,'#8a7a60');
+   for(let i=0;i<3;i++){R(ox+1,oy+3+i*2,3,1,'#9a9080');R(ox+7,oy+3+i*2,3,1,'#9a9080');}
+   const a=(.4+.5*flick(t*.5,e.bi)).toFixed(2);R(ox+4+Math.round(Math.sin(t*2+e.bi)*5),oy-2-((t*6+e.bi*3)%6|0),1,1,`rgba(140,180,255,${a})`);}
+  for(let k=0;k<12;k++){const an=t*1.2+k*.52+e.bi;R(ox+5+Math.round(Math.cos(an)*7),oy+5+Math.round(Math.sin(an)*3)+(k%4-2),1,1,k%3?'#3a7a3a':'#5a9a4a');}},
+ pedestal(e,sx,sy,t){const W=e.w*TS,cx=sx+W/2,cy=sy+4;R(sx+6,sy+8,W-12,18,'#8a8494');R(sx+3,sy+24,W-6,6,'#6a6676');R(sx+3,sy+6,W-6,4,'#bab4c4');R(sx+3,sy+6,W-6,1,'#d8d2e0');R(sx+6,sy+10,W-12,1,'#5a5664');
+  if(!S.rose&&!S.roseUsed){for(let i=0;i<S.petals;i++){const an=t*.8+i/10*Math.PI*2;R(cx+Math.round(Math.cos(an)*11)-1,cy-6+Math.round(Math.sin(an)*4),2,2,i%2?'#5a8ae8':'#8ab0ff');}R(cx-3,cy+3,6,2,'#4a4652');}
+  else R(cx-3,cy+3,6,2,'rgba(120,160,255,.7)');},
+ pod(e,sx,sy,t){const v=e.v,cx=sx+8,near=Math.abs(PS.x-(sx+8))<26&&Math.abs(PS.y-sy)<34;
+  R(sx+1,sy+11,14,5,'#4a525a');R(sx+1,sy+11,14,1,'#6a747e');R(sx+2,sy-16,12,3,'#4a525a');R(sx+2,sy-16,12,1,'#6a747e');R(sx+7,sy-20,2,4,'#3a4048');
+  if(v===5){R(sx+3,sy-13,10,24,'rgba(20,30,34,.85)');[[5,-10],[6,-8],[8,-7],[9,-4],[7,-3],[10,-9]].forEach(([a,b])=>R(sx+a,sy+b,1,1,'#c8e0e0'));R(sx+2,sy+14,12,2,'rgba(90,200,150,.35)');R(sx+3,sy-13,1,24,'rgba(220,255,240,.25)');return;}
+  R(sx+3,sy-13,10,24,'rgba(60,170,130,.45)');
+  if(v===0){R(cx-4,sy-5,8,10,'#8a5a6a');R(cx-3,sy-6,6,1,'#8a5a6a');[[-3,-3],[1,-4],[-1,0],[2,1],[-3,3]].forEach(([a,b])=>{if(near)R(cx+a,sy+b,2,1,'#4a2a3a');else{R(cx+a,sy+b,2,2,'#e8e4dc');R(cx+a+1,sy+b+1,1,1,'#1a0a10');}});}
+  else if(v===1){R(cx-2,sy-6,4,11,'#c8b0a0');R(cx-2,sy-10,4,4,'#d8c0b0');for(let i=0;i<3;i++){const w=Math.round(Math.sin(t*3+i));R(cx-5,sy-5+i*3+w,3,1,'#c8b0a0');R(cx+2,sy-5+i*3-w,3,1,'#c8b0a0');}}
+  else if(v===2){R(sx+3,sy-13,10,24,'rgba(8,8,12,.88)');for(let i=0;i<4;i++)R(cx-4+i*2,sy-2+(i===0||i===3?-1:0),1,2,'#e8e4dc');}
+  else if(v===3){R(cx-2,sy-6,4,9,'#6a8aa0');R(cx-2,sy-9,4,3,'#7a9ab0');R(cx-4,sy-11,2,3,'#d8c8a0');R(cx+2,sy-11,2,3,'#d8c8a0');R(cx-1,sy+3,2,4,'#5a7a90');R(cx-3,sy+7,2,2,'#5a7a90');R(cx+1,sy+7,2,2,'#5a7a90');}
+  else{const w=Math.round(Math.sin(t*1.4)*2);R(cx-2+w,sy-8,4,14,'rgba(10,10,20,.65)');R(cx-1+w,sy-11,3,3,'rgba(10,10,20,.65)');}
+  for(let i=0;i<3;i++){const o=(t*8+i*7+e.x*3)%24;R(sx+5+i*3,sy+10-o,1,1,'rgba(220,255,240,.7)');}
+  R(sx+3,sy-13,1,24,'rgba(220,255,240,.35)');},
+ filecab(e,sx,sy){const c=e.red?'#8a2a2a':'#2a4a7a';R(sx+1,sy-10,14,26,'#5a626a');R(sx+1,sy-10,14,1,'#7a848e');
+  for(let i=0;i<3;i++){const y=sy-8+i*8;R(sx+2,y,12,7,'#4a525a');R(sx+2,y,12,1,'#6a747e');R(sx+6,y+4,4,1,'#9aa4ae');R(sx+3,y+1,3,2,c);}
+  R(sx+1,sy+15,14,1,'rgba(0,0,0,.4)');},
  ledger(e,sx,sy){R(sx+6,sy+4,4,11,'#3a2414');R(sx+4,sy+14,8,2,'#3a2414');R(sx+3,sy+1,10,5,'#4a2c18');R(sx+4,sy,8,4,'#d8d0b8');R(sx+8,sy,1,4,'#8a7a60');
   R(sx+5,sy+1,2,1,'#3a1010');R(sx+10,sy+1,1,1,'#3a1010');},
 };
@@ -728,12 +1037,70 @@ const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 function room(){return ROOMS[S.room];}
 // 造物結束後，所有賓客消失
 const guestsGone=()=>S.phase==='after'||S.phase==='chase'||S.phase==='final';
-function ents(r){r=r||room();return guestsGone()?r.ents.filter(e=>e.k!=='npc'):r.ents;}
+function ents(r){r=r||room();const gone=guestsGone();return r.ents.filter(e=>(!gone||e.k!=='npc')&&(!e.cond||e.cond()));}
 function doorAt(x,y){return room().doors.find(d=>d.x===x&&d.y===y);}
-function entAt(x,y,needText){return ents().find(e=>!e.over&&x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h&&(needText?!!e.text:e.solid!==false));}
+const solidOf=e=>(typeof e.solid==='function'?e.solid():e.solid)!==false;
+function entAt(x,y,needText){return ents().find(e=>!e.over&&x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h&&(needText?!!e.text:solidOf(e)));}
 function tileAt(x,y){const r=room();return(x<0||y<0||x>=r.W||y>=r.H)?'#':r.map[y][x];}
 const isS=(x,y)=>tileAt(x,y)==='S';
-function walkable(x,y){return !'#|WhrB'.includes(tileAt(x,y))&&!entAt(x,y,false);}
+const BLOCK='#|WhrBkf';
+function walkable(x,y){return !BLOCK.includes(tileAt(x,y))&&!entAt(x,y,false)&&!ghostAt(x,y);}
+
+// ---- 二樓長廊的遊魂 ----
+const GHOSTS=[[6,3],[12,4],[19,4],[24,3],[29,4],[31,3]].map(([x,y],i)=>({id:i,room:'corridor',x,y,tx:x,ty:y,prog:0,moving:false,timer:Math.random()*1.5,dead:false,fade:0}));
+const ghostOn=(g,x,y)=>(g.x===x&&g.y===y)||(g.tx===x&&g.ty===y);
+function ghostAt(x,y){return GHOSTS.find(g=>!g.dead&&!g.fade&&g.room===S.room&&ghostOn(g,x,y));}
+function ghostCanGo(g,x,y){const t=tileAt(x,y);if(t!=='.'&&t!=='c')return false;if(entAt(x,y,false))return false;
+ if((x===P.x&&y===P.y)||(x===P.tx&&y===P.ty))return false;
+ return !GHOSTS.some(o=>o!==g&&!o.dead&&o.room===g.room&&ghostOn(o,x,y));}
+const CHG={cool:3,line:0};
+const BUMP_LINES=['「真擋路。」','「真想把它們撞開……」'];
+function ghostStep(g,toward,strict){const ds=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);
+ const dist=(x,y)=>Math.abs(x-P.tx)+Math.abs(y-P.ty);
+ if(toward)ds.sort((a,b)=>dist(g.x+a[0],g.y+a[1])-dist(g.x+b[0],g.y+b[1]));
+ for(const [dx,dy] of ds){const nx=g.x+dx,ny=g.y+dy;if(strict&&dist(nx,ny)>=dist(g.x,g.y))continue;
+  if(ghostCanGo(g,nx,ny)){g.tx=nx;g.ty=ny;g.moving=true;g.prog=0;return true;}}return false;}
+const nearP=g=>Math.min(Math.abs(g.x-P.x)+Math.abs(g.y-P.y),Math.abs(g.x-P.tx)+Math.abs(g.y-P.ty));
+function ghostBump(g){g.charge=false;CHG.cool=3.5+Math.random()*3.5;P.stun=.4;S.shake=.3;
+ sayCap(BUMP_LINES[CHG.line++%BUMP_LINES.length]);
+ const px=P.tx*TS,py=P.ty*TS;for(let i=0;i<10;i++)particles.push({x:px+4+Math.random()*8,y:py+Math.random()*10,vx:(Math.random()-.5)*30,vy:-4-Math.random()*10,l:.8});
+ g.timer=1+Math.random();ghostStep(g,false,false);}
+function updateGhosts(dt){
+ const chase=S.phase==='chase',live=S.phase==='explore'||chase,paused=!live||DG.open||MODAL||CN.active||FD.phase;
+ const alive=GHOSTS.filter(g=>!g.dead&&!g.fade&&g.room===S.room);
+ // 同一時間只有一隻會衝過來，撞完冷卻幾秒，不會讓主角卡住不能動
+ if(!paused&&alive.length&&!alive.some(g=>g.charge||g.wind>0)){CHG.cool-=dt;
+  if(CHG.cool<=0){const c=alive.filter(g=>nearP(g)<=8&&nearP(g)>1);
+   if(c.length)c[Math.floor(Math.random()*c.length)].wind=.6;else CHG.cool=1;}}
+ for(const g of GHOSTS){if(g.dead||g.room!==S.room)continue;
+  if(g.fade){g.fade+=dt*1.6;if(g.fade>=1)g.dead=true;continue;}
+  if(paused)continue;
+  if(g.moving){g.prog+=dt*(g.charge?6:chase?3.2:2.2);if(g.prog>=1){g.x=g.tx;g.y=g.ty;g.moving=false;g.prog=0;}continue;}
+  if(g.wind>0){g.wind-=dt;if(g.wind<=0){g.charge=true;g.chargeT=3.5;}continue;}
+  if(g.charge){g.chargeT-=dt;
+   if(nearP(g)<=1){ghostBump(g);continue;}
+   if(g.chargeT<=0){g.charge=false;CHG.cool=2;continue;}
+   ghostStep(g,true,true);continue;}
+  g.timer-=dt;if(g.timer>0)continue;g.timer=chase?.3+Math.random()*.4:.7+Math.random()*1.3;
+  if(!chase&&Math.random()<.3)continue;
+  ghostStep(g,chase&&Math.random()<.6,false);
+ }}
+// 追逐開始進入長廊時，遊魂排成兩道人牆
+function ghostsBlock(){const spots=[[28,3],[28,4],[28,5],[13,3],[13,4],[13,5]];let k=0;
+ GHOSTS.forEach(g=>{if(g.dead||g.fade)return;const sp=spots[k++];if(!sp)return;g.x=g.tx=sp[0];g.y=g.ty=sp[1];g.moving=false;g.prog=0;g.timer=.8+Math.random()*.6;});}
+function ghostTalk(){openDialog(['一個遊魂，在長廊上漫無目的地飄著。','它擋住了你的去路。'],'遊魂',null,S.balls>0?[{label:'丟球',fn:throwBall},{label:'離開'}]:null);}
+
+// ---- 丟球 ----
+let BALL=null;
+function throwBall(){if(!(S.phase==='explore'||S.phase==='chase'))return;if(S.balls<=0||BALL||DG.open||MODAL||CN.active||FD.phase)return;
+ const [dx,dy]=DIRS[P.dir];BALL={ox:Math.round(P.x+(P.tx-P.x)*P.prog),oy:Math.round(P.y+(P.ty-P.y)*P.prog),dx,dy,d:0,k:0};}
+function updateBall(dt){if(!BALL)return;BALL.d+=dt*14;const k=Math.floor(BALL.d+.5);
+ while(BALL&&BALL.k<k){BALL.k++;const x=BALL.ox+BALL.dx*BALL.k,y=BALL.oy+BALL.dy*BALL.k,g=ghostAt(x,y);
+  if(g){hitGhost(g);BALL=null;break;}
+  if((BLOCK+'D').includes(tileAt(x,y))||entAt(x,y,false)||BALL.k>=9){BALL=null;break;}}}
+function hitGhost(g){g.fade=.001;g.charge=false;g.wind=0;S.balls--;updateHUD();
+ const gx=g.x*TS,gy=g.y*TS;for(let i=0;i<24;i++)particles.push({x:gx+2+Math.random()*12,y:gy+Math.random()*12,vx:(Math.random()-.5)*30,vy:-6-Math.random()*20,l:1});
+ if(!S.ghostHitSaid&&S.phase==='explore'){S.ghostHitSaid=1;setTimeout(()=>{if(!DG.open&&!MODAL)openDialog(['球穿過遊魂的身體，它像一縷煙似地散開了。']);},350);}}
 
 // 移動（樓梯上只能上下走）
 function tryMove(dir){
@@ -743,8 +1110,11 @@ function tryMove(dir){
 }
 
 const seenCount=()=>Object.keys(S.seen).length;
-function updateHUD(){const h=document.getElementById('hud');
- h.innerHTML=S.phase==='explore'?`探索 ${seenCount()} / ${TOTAL}${S.key?'<br>黑鐵鑰匙':''}`:'';}
+function updateHUD(){const h=document.getElementById('hud'),it=[];
+ if(S.key)it.push('黑鐵鑰匙');if(S.ballQ===2)it.push('紅色塑膠球');if(S.balls>0)it.push(`塑膠球 ×${S.balls}`);
+ if(S.petals>0&&!S.rose&&!S.roseUsed)it.push(`藍色花瓣 ${S.petals} / 10`);if(S.rose)it.push('藍色薔薇');
+ h.innerHTML=S.phase==='explore'?[`探索 ${seenCount()} / ${TOTAL}`,...it].join('<br>'):(S.phase==='chase'&&S.balls>0)?`塑膠球 ×${S.balls}`:'';
+ document.body.classList.toggle('hasball',S.balls>0&&(S.phase==='explore'||S.phase==='chase'));}
 
 // 對話（含選項）
 const DG={open:false,pages:[],i:0,shown:0,name:'',onClose:null,choices:null,sel:0};
@@ -766,10 +1136,11 @@ function advanceDialog(){const p=DG.pages[DG.i];if(DG.shown<p.length){DG.shown=p
 // 霧的旁白字幕（不擋操作）
 const CAP={q:[],t:0,on:false};
 const capEl=document.getElementById('caption');
-function caption(text){CAP.q.push(text);}
+function caption(text){CAP.q.push({s:text,n:FOG_NAME});}
+function sayCap(text){CAP.q.unshift({s:text,n:''});}
 function updateCaption(dt){
  if(CAP.on){CAP.t-=dt;if(CAP.t<=0){CAP.on=false;capEl.style.opacity=0;CAP.t=-.6;}}
- else{CAP.t+=dt;if(CAP.t>=0&&CAP.q.length){const s=CAP.q.shift();capEl.innerHTML=`<div class="name">${FOG_NAME}</div>${s}`;capEl.style.opacity=1;CAP.on=true;CAP.t=Math.max(2.8,s.length*.13);}}}
+ else{CAP.t+=dt;if(CAP.t>=0&&CAP.q.length){const it=CAP.q.shift();capEl.innerHTML=(it.n?`<div class="name">${it.n}</div>`:'')+it.s;capEl.style.opacity=1;CAP.on=true;CAP.t=Math.max(it.n?2.8:1.8,it.s.length*.13);}}}
 
 // 過場畫面
 const CN={active:false,steps:[],i:-1,shown:0,timer:0,done:null};
@@ -779,6 +1150,7 @@ function cine(steps,done){Object.assign(CN,{active:true,steps,i:-1,done,shown:0,
 function cineNext(){CN.i++;CN.shown=0;CN.timer=0;
  if(CN.i>=CN.steps.length){CN.active=false;const f=CN.done;CN.done=null;if(f)f();return;}
  const s=CN.steps[CN.i];if(typeof s.t==='function')s.t=s.t();cTxt.className='ctxt'+(s.big?' big':'')+(s.cls?' '+s.cls:'');cTxt.textContent='';cHint.style.display='none';
+ const cs=document.getElementById('csign');if(s.cls==='credits'&&S.signImg){cs.src=S.signImg;cs.style.display='block';}else cs.style.display='none';
  if(s.pick&&!s.t)pickShow(s.pick);}
 // 造物選擇畫面（30 樣選 3 樣、神鬼精怪選 1）
 const PARTS=['眼睛','心臟','舌頭','牙齒','手指','肺','脊椎','頭髮','指甲','耳朵','嘴唇','胃','腦','骨頭','血液',
@@ -817,13 +1189,15 @@ function interact(){
  if(S.phase!=='explore')return;
  const [dx,dy]=DIRS[P.dir],fx=P.x+dx,fy=P.y+dy;
  if(!FOG.hidden&&FOG.tx===fx&&FOG.ty===fy){fogTalk();return;}
+ if(ghostAt(fx,fy)){ghostTalk();return;}
  let e=entAt(fx,fy,true);
  if(e&&e.counter){const b=entAt(P.x+dx*2,P.y+dy*2,true);if(b&&b.k==='npc')e=b;}
+ if(!e){const u=entAt(P.x,P.y,true);if(u&&u.portal)e=u;}
  // 前方沒有東西時，只要霧在身邊就跟霧說話
  if(!e){if(!FOG.hidden&&Math.abs(FOG.tx-P.x)+Math.abs(FOG.ty-P.y)<=1)fogTalk();return;}
  const pages=typeof e.text==='function'?e.text():e.text;
  const choices=typeof e.choices==='function'?e.choices():e.choices;
- openDialog(pages,e.name,()=>{S.looks[e.id]=(S.looks[e.id]||0)+1;S.seen[e.id]=true;updateHUD();},choices);
+ openDialog(pages,e.name,()=>{S.looks[e.id]=(S.looks[e.id]||0)+1;S.seen[e.id]=true;updateHUD();if(e.after)e.after();},choices);
 }
 
 // ---- 結局劇情 ----
@@ -838,7 +1212,7 @@ function startCreation(){
    fn:()=>openDialog([FOG_CRY],FOG_NAME,()=>openDialog(ALERT,'',startChase,null,{alert:true}))}]),1300);
  });
 }
-function startChase(){S.phase='chase';S.chaseI=0;heldOrder=[];FOG.moving=false;FOG.prog=0;FOG.wait=1;FOG.hidden=false;FOG.speed=CHASE_SPEED;}
+function startChase(){S.phase='chase';setTimeout(updateHUD,0);S.chaseI=0;heldOrder=[];FOG.moving=false;FOG.prog=0;FOG.wait=1;FOG.hidden=false;FOG.speed=CHASE_SPEED;}
 // 生命
 function hurt(n,msg){S.hp=Math.max(0,S.hp-n);S.flash=1;S.inv=1.4;
  if(S.hp<=0){if(msg)openDialog(msg,'',die);else die();}else if(msg)openDialog(msg);}
@@ -868,7 +1242,7 @@ function showEnding(){cine([...ENDING.map(t=>({t})),{t:TRUE_TITLE,big:true},{t:C
 const FD={a:0,phase:null,door:null};
 let roomNameTimer=null;
 function enterRoom(id,x,y,dir){S.room=id;P.x=P.tx=x;P.y=P.ty=y;P.dir=dir;P.moving=false;P.prog=0;particles=[];
- fogPlace(x,y,dir);if(S.phase==='chase'){FOG.x=FOG.tx=x;FOG.y=FOG.ty=y;FOG.hidden=true;FOG.wait=.6;FOG.speed=CHASE_SPEED;}
+ BALL=null;GHOSTS.forEach(g=>{g.charge=false;g.wind=0;});CHG.cool=3;fogPlace(x,y,dir);if(S.phase==='chase'){FOG.x=FOG.tx=x;FOG.y=FOG.ty=y;FOG.hidden=true;FOG.wait=.6;FOG.speed=CHASE_SPEED;if(id==='corridor')ghostsBlock();}
  const el=document.getElementById('roomname');el.textContent=ROOMS[id].name;el.style.opacity=1;clearTimeout(roomNameTimer);roomNameTimer=setTimeout(()=>el.style.opacity=0,1800);
  if(S.phase==='explore'&&!S.fogSaid[id]&&id!=='garden'){S.fogSaid[id]=1;FOG_ROOM[id].forEach(caption);}
  else if(S.phase==='chase'){if(id==='garden')startFinal();else if(S.chaseI<CHASE_LINES.length)caption(CHASE_LINES[S.chaseI++]);}
@@ -879,9 +1253,11 @@ const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'lef
 let heldOrder=[];
 const heldDir=()=>heldOrder[heldOrder.length-1]||null;
 function hold(d,on){heldOrder=heldOrder.filter(x=>x!==d);if(on)heldOrder.push(d);}
-function press(){if(!S.started){startGame();return;}if(CN.active){cinePress();return;}if(FD.phase)return;if(DG.open){advanceDialog();return;}if(!P.moving)interact();}
+function press(){if(MODAL)return;if(!S.started){startGame();return;}if(CN.active){cinePress();return;}if(FD.phase)return;if(DG.open){advanceDialog();return;}if(!P.moving)interact();}
 function dirKey(d){if(DG.open&&choiceVisible()&&(d==='up'||d==='down')){moveChoice(d==='up'?-1:1);return true;}return false;}
 addEventListener('keydown',e=>{
+ if(MODAL){MODAL.key(e);return;}
+ if(e.code==='KeyX'&&S.started){e.preventDefault();if(!e.repeat)throwBall();return;}
  if(KEYMAP[e.code]){e.preventDefault();if(!S.started){startGame();return;}if(PK.on){if(!e.repeat)pickMove(KEYMAP[e.code]);return;}if(!e.repeat&&!dirKey(KEYMAP[e.code]))hold(KEYMAP[e.code],true);return;}
  if(['KeyZ','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)press();return;}
  if(e.code==='KeyM'&&S.started){audioMute();return;}
@@ -893,9 +1269,58 @@ document.getElementById('title').addEventListener('click',()=>press());
 dEl.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('.opt');if(o&&choiceVisible())DG.sel=+o.dataset.i;press();});
 cEl.addEventListener('click',()=>press());
 document.querySelectorAll('#touch .tb[data-d]').forEach(b=>{const d=b.dataset.d;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!S.started){startGame();return;}if(PK.on){pickMove(d);return;}if(!dirKey(d))hold(d,true);});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(MODAL)return;if(!S.started){startGame();return;}if(PK.on){pickMove(d);return;}if(!dirKey(d))hold(d,true);});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>hold(d,false)));});
 document.getElementById('tA').addEventListener('pointerdown',e=>{e.preventDefault();press();});
+document.getElementById('tB').addEventListener('pointerdown',e=>{e.preventDefault();throwBall();});
+
+// ---- 密碼鎖（幾A幾B） ----
+const lockEl=document.getElementById('lock'),LK={cur:'',hist:[],left:5,msg:'',busy:false};
+function openModal(el,keyFn){el.style.display='flex';document.body.classList.add('modal-open');MODAL={key:keyFn};heldOrder=[];}
+function closeModal(el){el.style.display='none';document.body.classList.remove('modal-open');MODAL=null;P.block=true;}
+function openLock(){Object.assign(LK,{cur:'',hist:[],left:5,msg:'',busy:false});lockRender();openModal(lockEl,lockKey);}
+function lockRender(){lockEl.querySelectorAll('.slots span').forEach((sp,i)=>sp.textContent=LK.cur[i]||'');
+ lockEl.querySelector('.lmsg').textContent=LK.msg||`剩餘次數：${LK.left}`;
+ lockEl.querySelector('.hist').innerHTML=LK.hist.map(h=>`${h.g}　${h.a}A${h.b}B`).join('<br>');}
+function lockInput(k){if(LK.busy)return;LK.msg='';
+ if(/^\d$/.test(k)){if(LK.cur.length<4)LK.cur+=k;}
+ else if(k==='del')LK.cur=LK.cur.slice(0,-1);
+ else if(k==='quit'){closeModal(lockEl);return;}
+ else if(k==='ok')lockSubmit();
+ lockRender();}
+function lockSubmit(){const g=LK.cur;
+ if(g.length<4){LK.msg='請輸入四個數字';return;}
+ if(new Set(g).size<4){LK.msg='數字不可重複';LK.cur='';return;}
+ let a=0,b=0;for(let i=0;i<4;i++){if(g[i]===LOCK_ANSWER[i])a++;else if(LOCK_ANSWER.includes(g[i]))b++;}
+ LK.hist.push({g,a,b});LK.left--;LK.cur='';
+ if(a===4){LK.busy=true;LK.msg='喀噠。';setTimeout(()=>{closeModal(lockEl);unlockSecret();},900);}
+ else if(LK.left<=0){LK.busy=true;LK.msg='次數用完了……';
+  setTimeout(()=>{closeModal(lockEl);hurt(3,['密碼鎖發出刺耳的聲響，一根細針從鎖孔裡刺了出來。','五次機會都用完了。']);},1100);}}
+function lockKey(e){e.preventDefault();if(e.repeat)return;
+ if(/^(Digit|Numpad)\d$/.test(e.code))lockInput(e.code.slice(-1));
+ else if(e.code==='Backspace')lockInput('del');
+ else if(e.code==='Enter'||e.code==='NumpadEnter')lockInput('ok');
+ else if(e.code==='Escape')lockInput('quit');}
+lockEl.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();lockInput(b.dataset.k);}));
+
+// ---- 簽名簿（滑鼠／手寫） ----
+const signEl=document.getElementById('sign'),spad=document.getElementById('signpad'),sctx=spad.getContext('2d'),SG={view:false,ink:false,draw:false};
+function openSign(view){SG.view=view;SG.ink=false;SG.draw=false;signEl.classList.toggle('view',view);sctx.clearRect(0,0,spad.width,spad.height);
+ signEl.querySelector('.ssub').textContent=view?'最新的一頁上，是你的名字。':'請用滑鼠或手指，在下方簽下你的名字';
+ signEl.querySelector('[data-a=cancel]').textContent=view?'關閉':'取消';
+ if(view&&S.signImg){const im=new Image();im.onload=()=>sctx.drawImage(im,0,0);im.src=S.signImg;}
+ openModal(signEl,signKey);}
+function signDone(){if(!SG.ink){signEl.querySelector('.ssub').textContent='還沒有簽名喔';return;}
+ S.signImg=spad.toDataURL();S.signed=true;closeModal(signEl);openDialog(['你拿起筆，在最新的一頁簽下了名字。']);}
+function signKey(e){e.preventDefault();if(e.repeat)return;
+ if(e.code==='Escape')closeModal(signEl);else if(e.code==='Enter'&&!SG.view)signDone();else if(e.code==='Enter')closeModal(signEl);}
+function spPos(e){const r=spad.getBoundingClientRect();return[(e.clientX-r.left)*spad.width/r.width,(e.clientY-r.top)*spad.height/r.height];}
+spad.addEventListener('pointerdown',e=>{if(SG.view)return;e.preventDefault();SG.draw=true;spad.setPointerCapture(e.pointerId);
+ const [x,y]=spPos(e);sctx.strokeStyle='#1a1020';sctx.lineWidth=5;sctx.lineCap=sctx.lineJoin='round';sctx.beginPath();sctx.moveTo(x,y);sctx.lineTo(x+.1,y+.1);sctx.stroke();SG.ink=true;});
+spad.addEventListener('pointermove',e=>{if(!SG.draw)return;e.preventDefault();const [x,y]=spPos(e);sctx.lineTo(x,y);sctx.stroke();});
+['pointerup','pointercancel'].forEach(ev=>spad.addEventListener(ev,()=>SG.draw=false));
+signEl.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
+ if(a==='clear'){sctx.clearRect(0,0,spad.width,spad.height);SG.ink=false;}else if(a==='cancel')closeModal(signEl);else if(a==='ok')signDone();}));
 
 function startGame(){if(S.started)return;S.started=true;document.getElementById('title').style.display='none';audioInit();
  enterRoom('garden',9,15,'up');updateHUD();
@@ -911,24 +1336,25 @@ function update(dt){
  updateCine(dt);updateCaption(dt);
  const canMove=S.phase==='explore'||S.phase==='chase';
  if(DG.open){const p=DG.pages[DG.i];if(DG.shown<p.length){DG.shown=Math.min(p.length,DG.shown+dt*34);renderDialog();}}
- else if(!FD.phase&&!CN.active){
+ else if(!FD.phase&&!CN.active&&!MODAL){
   if(P.block){if(!heldDir())P.block=false;}
   else if(!P.moving){const dn=heldDir();if(P.faceLock&&P.faceLock!==dn)P.faceLock=null;
-   if(dn&&canMove){const turned=P.dir!==dn;P.dir=dn;const [dx,dy]=DIRS[dn],dr=doorAt(P.x+dx,P.y+dy);
-    if(dr&&dr.locked&&dr.locked())openDialog(dr.lockMsg);
+   if(dn&&canMove&&!(P.stun>0)){const turned=P.dir!==dn;P.dir=dn;const [dx,dy]=DIRS[dn],dr=doorAt(P.x+dx,P.y+dy);
+    if(dr&&dr.locked&&dr.locked()){if(dr.lockMsg)openDialog(dr.lockMsg);}
     else{const m=tryMove(dn),intoFog=m&&S.phase==='explore'&&m.nx===FOG.x&&m.ny===FOG.y;
      // 轉身朝向霧：只轉身不前進（按住也一樣），放開再按一次才會穿過霧
      if(intoFog&&(turned||P.faceLock===dn))P.faceLock=dn;
      else if(m){fogFollow(P.x,P.y);P.moving=true;P.tx=m.nx;P.ty=m.ny;P.prog=0;}}}}
   else{P.prog+=dt*SPEED;if(P.prog>=1){P.x=P.tx;P.y=P.ty;P.moving=false;P.prog=0;const dr=doorAt(P.x,P.y);if(dr){FD.phase='out';FD.door=dr;}}}
  }
- if(S.phase==='chase'){if(!DG.open&&!FD.phase)fogChase(dt);}
+ updateGhosts(dt);updateBall(dt);
+ if(S.phase==='chase'){if(!DG.open&&!FD.phase&&!MODAL)fogChase(dt);}
  else if(FOG.moving){FOG.prog+=dt*SPEED*FOG.speed;if(FOG.prog>=1){FOG.x=FOG.tx;FOG.y=FOG.ty;FOG.moving=false;FOG.prog=0;}}
  FOG.px=(FOG.x+(FOG.tx-FOG.x)*FOG.prog)*TS;FOG.py=(FOG.y+(FOG.ty-FOG.y)*FOG.prog)*TS;
  // 追逐台詞：進長廊、長廊中段、進大廳、大廳下半部
  if(S.phase==='chase'&&S.room==='corridor'&&P.x<=18&&S.chaseI===1)caption(CHASE_LINES[S.chaseI++]);
  if(S.phase==='chase'&&S.room==='hall'&&P.y>=10&&S.chaseI>=2&&S.chaseI<CHASE_LINES.length)caption(CHASE_LINES[S.chaseI++]);
- S.inv=Math.max(0,S.inv-dt);S.flash=Math.max(0,S.flash-dt*2.5);
+ S.inv=Math.max(0,S.inv-dt);S.flash=Math.max(0,S.flash-dt*2.5);S.shake=Math.max(0,(S.shake||0)-dt);if(P.stun>0)P.stun-=dt;
  if(S.phase==='chase'&&!FOG.hidden&&!FD.phase&&!DG.open&&S.inv<=0){
   const fx=FOG.x+(FOG.tx-FOG.x)*FOG.prog,fy=FOG.y+(FOG.ty-FOG.y)*FOG.prog,px=P.x+(P.tx-P.x)*P.prog,py=P.y+(P.ty-P.y)*P.prog;
   if(Math.abs(fx-px)<.6&&Math.abs(fy-py)<.6){hurt(1);FOG.wait=1.1;if(S.phase==='chase')caption('「別走……」');}}
@@ -994,7 +1420,7 @@ function audioTick(){if(!AU.ctx||!AU.cur||!AU.g)return;const tr=TRACKS[AU.cur],n
  if(AU.next<now-.3)AU.next=now+.05;
  while(AU.next<now+.25){tr.play(AU.step%tr.len,AU.next);AU.next+=tr.dur;AU.step++;}}
 function wantTrack(){const p=S.phase;
- if(p==='explore')return S.room==='basement'?'basement':'explore';
+ if(p==='explore')return(S.room==='basement'||S.room==='lab')?'basement':S.room==='sky'?'garden':'explore';
  if(p==='chase')return 'chase';if(p==='final')return 'garden';return null;}
 
 // 生命：右上角五顆心
@@ -1006,22 +1432,27 @@ function drawHearts(){for(let i=0;i<5;i++){const ox=cv.width-6-(5-i)*10,oy=4,v=c
 function render(t){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  R(0,0,cv.width,cv.height,'#050308');
- if(!S.started)return;
+ if(!S.started)return;NOWT=t;
  const r=room(),rw=r.W*TS,rh=r.H*TS,es=ents(r);
- const camX=Math.round(rw<=cv.width?-(cv.width-rw)/2:clamp(P.px+8-cv.width/2,0,rw-cv.width));
- const camY=Math.round(rh<=cv.height?-(cv.height-rh)/2:clamp(P.py+8-cv.height/2,0,rh-cv.height));
+ let camX=Math.round(rw<=cv.width?-(cv.width-rw)/2:clamp(P.px+8-cv.width/2,0,rw-cv.width));
+ let camY=Math.round(rh<=cv.height?-(cv.height-rh)/2:clamp(P.py+8-cv.height/2,0,rh-cv.height));
+ if(S.shake>0){camX+=Math.round((Math.random()-.5)*4);camY+=Math.round((Math.random()-.5)*3);}
  PS.x=P.px-camX+8;PS.y=P.py-camY+4;
  for(let y=0;y<r.H;y++)for(let x=0;x<r.W;x++)drawTile(r,x,y,x*TS-camX,y*TS-camY);
  es.filter(e=>e.floor).forEach(e=>DRAW[e.k](e,e.x*TS-camX,e.y*TS-camY,t,r));
  const list=es.filter(e=>!e.over&&!e.floor).map(e=>({k:(e.y+e.h)*TS+(e.z||0)*.1,f:()=>DRAW[e.k](e,e.x*TS-camX,e.y*TS-camY,t,r)}));
  list.push({k:P.py+TS+.05,f:()=>{particles.forEach(p=>R(p.x-camX,p.y-camY,1,1,`rgba(190,200,230,${(p.l*.45).toFixed(2)})`));if(!(S.inv>0&&Math.floor(t*12)%2))drawPlayer(P.px-camX,P.py-camY,t);}});
+ GHOSTS.forEach(g=>{if(g.dead||g.room!==S.room)return;const gx=(g.x+(g.tx-g.x)*g.prog)*TS,gy=(g.y+(g.ty-g.y)*g.prog)*TS;
+  list.push({k:gy+TS+.03,f:()=>drawGhost(g,gx-camX,gy-camY,t)});});
+ if(BALL)list.push({k:999,f:()=>{const bx=(BALL.ox+BALL.dx*BALL.d)*TS-camX,by=(BALL.oy+BALL.dy*BALL.d)*TS-camY;R(bx+5,by+4,6,6,'#c83030');R(bx+6,by+3,4,1,'#c83030');R(bx+6,by+10,4,1,'#c83030');R(bx+6,by+4,2,2,'#f08080');}});
  const fmode=S.engulf>0?'engulf':(S.phase==='chase'||S.phase==='final')?'chase':'';
  if(!FOG.hidden)list.push({k:FOG.py+TS+(S.engulf>0?99:.04),f:()=>drawFog(FOG.px-camX,FOG.py-camY,t,fmode)});
  list.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
  es.filter(e=>e.over).forEach(e=>DRAW[e.k](e,e.x*TS-camX,e.y*TS-camY,t,r));
  // 光影
  const lights=[{x:PS.x,y:PS.y+2,r:46+Math.sin(t*2)*2,c:'150,170,230'}];
- es.forEach(e=>{if(e.light)lights.push({x:e.x*TS-camX+e.w*8,y:e.y*TS-camY+(e.light.y||8),r:e.light.r*(.94+.06*flick(t,e.x+e.y)),c:e.light.c});});
+ es.forEach(e=>{const L=typeof e.light==='function'?e.light():e.light;if(L)lights.push({x:e.x*TS-camX+e.w*8,y:e.y*TS-camY+(L.y||8),r:L.r*(.94+.06*flick(t,e.x+e.y)),c:L.c});});
+ GHOSTS.forEach(g=>{if(g.dead||g.room!==S.room)return;lights.push({x:(g.x+(g.tx-g.x)*g.prog)*TS-camX+8,y:(g.y+(g.ty-g.y)*g.prog)*TS-camY+4,r:16*(1-g.fade),c:'160,220,200'});});
  lx.globalCompositeOperation='source-over';lx.globalAlpha=1;lx.clearRect(0,0,lc.width,lc.height);
  lx.fillStyle=`rgba(${r.dark},${r.amb})`;lx.fillRect(0,0,lc.width,lc.height);
  lx.globalCompositeOperation='destination-out';lx.fillStyle='#000';
@@ -1030,6 +1461,8 @@ function render(t){
  ctx.globalCompositeOperation='lighter';
  lights.forEach(L=>{ctx.globalAlpha=.07;ctx.fillStyle=`rgb(${L.c})`;ctx.beginPath();ctx.arc(L.x,L.y,L.r*.7,0,Math.PI*2);ctx.fill();});
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ if(r.id==='sky'){for(let i=0;i<28;i++){const px=((hash(i,1)*cv.width+t*(5+hash(i,2)*7))%cv.width+cv.width)%cv.width,py=((hash(i,3)*cv.height+t*(3+hash(i,4)*4)+Math.sin(t*.7+i)*8)%cv.height+cv.height)%cv.height;
+  ctx.globalAlpha=Math.max(0,.3+.35*Math.sin(t*1.3+i));R(px,py,i%4?1:2,i%4?1:2,i%3?'#fff8ff':'#f2c8e0');}ctx.globalAlpha=1;}
  if(S.flash>0){ctx.globalAlpha=S.flash*.35;R(0,0,cv.width,cv.height,'#c01020');ctx.globalAlpha=1;}
  drawHearts();
  if(S.engulf>0){ctx.globalAlpha=Math.min(1,S.engulf*1.1);R(0,0,cv.width,cv.height,'#c8c0d4');ctx.globalAlpha=1;}
@@ -1039,9 +1472,18 @@ function render(t){
 // 縮放
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.body.classList.add('touch');
-function fit(){const aw=innerWidth-16,ah=innerHeight-(isTouch?180:20);let s=Math.min(aw/cv.width,ah/cv.height);if(s>=2)s=Math.floor(s);s=Math.max(s,.5);
+const isLand=()=>innerWidth>innerHeight;
+function fit(){const land=isTouch&&isLand();document.body.classList.toggle('land',land);
+ const aw=innerWidth-(land?0:16),ah=innerHeight-(isTouch?(land?6:180):20);let s=Math.min(aw/cv.width,ah/cv.height);if(s>=2)s=Math.floor(s);s=Math.max(s,.5);
  cv.style.width=cv.width*s+'px';cv.style.height=cv.height*s+'px';wrap.style.fontSize=Math.max(12,Math.round(5.5*s))+'px';}
 addEventListener('resize',fit);fit();
+// 手機轉橫向時進入全螢幕（瀏覽器規定要有觸控動作，所以轉向後第一次觸碰時觸發）
+function tryFS(){if(!isTouch||!isLand())return;const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)return;
+ const el=d.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;try{const pr=f.call(el);if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}
+function exitFSIfPortrait(){const d=document;if(isTouch&&!isLand()&&(d.fullscreenElement||d.webkitFullscreenElement)){const f=d.exitFullscreen||d.webkitExitFullscreen;if(f)try{const pr=f.call(d);if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}}
+addEventListener('pointerdown',tryFS,true);
+addEventListener('orientationchange',()=>setTimeout(()=>{fit();tryFS();exitFSIfPortrait();},300));
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(()=>{fit();tryFS();exitFSIfPortrait();},300));
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);requestAnimationFrame(loop);}
