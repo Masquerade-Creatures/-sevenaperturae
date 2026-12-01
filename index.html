@@ -237,7 +237,7 @@ const SKY_MAP=[
  "kkkkkkkkkkkkkkkkkkkkkk"];
 
 // 引導者／愚昧者
-const GUIDE_LOOK={suit:'#1a1a20',shade:'#121216',pants:'#141418',head:'#141010',shirt:'#e8e4dc',tie:'#8a1020',mask:'half',maskC:'#060608',maskRim:'#40404c'};
+const GUIDE_LOOK={suit:'#1a1a20',shade:'#121216',pants:'#141418',head:'#141010',shirt:'#e8e4dc',mask:'butterfly',maskC:'#060608',maskRim:'#40404c'};
 const FOOL_LOOK={suit:'#d8d0c0',shade:'#b8b0a0',pants:'#c8c0b0',head:'#1a1410',shirt:'#1a1a1a',tie:'#c8a050',mask:'grin',maskC:'#141414'};
 const GF=(rm,gx,gy,fx,fy,g,f)=>[{id:'guide_'+rm,k:'npc',x:gx,y:gy,name:'引導者',look:GUIDE_LOOK,text:g},{id:'fool_'+rm,k:'npc',x:fx,y:fy,name:'愚昧者',look:FOOL_LOOK,text:f}];
 
@@ -479,7 +479,7 @@ study:{name:'書房',floor:'wood',wall:'#16261e',wall2:'#1e3028',amb:BRIGHT,dark
    choices:()=>S.key?[{label:'放回鑰匙',fn:()=>{S.key=false;updateHUD();openDialog(['你把鑰匙放回了抽屜。']);}},{label:'直接離開'}]:
     [{label:'拿走鑰匙',fn:()=>{S.key=true;updateHUD();openDialog(['你拿走了鑰匙。']);}},{label:'不拿'}]},
   {id:'globe',k:'globe',x:3,y:9,text:['地球儀上的大陸，你一個都認不得。','轉動它，你不禁疑惑是不是你認知的地球。']},
-  {id:'sketches',k:'sketches',x:11,y:9,w:3,h:2,name:'文件桌',text:['桌上散落著一些文件，你稍微細看，總覺得看起來是交易紀錄？','充氣獨眼海豚\n仿真人偶娃娃\n無毛獅\n鳥人','旁邊擺著一張手寫紙條：『下一次出貨日：12/13\n負責人：\n出貨品項：\n確認交貨：』','幾個欄位沒有填寫，你看不到更多。']},
+  {id:'sketches',k:'sketches',x:11,y:9,w:3,h:2,name:'文件桌',text:['桌上散落著一些文件，你稍微細看，總覺得看起來是交易紀錄？','充氣獨眼海豚\n仿真人偶娃娃\n無毛獅\n鳥人','旁邊擺著一張手寫紙條：\n下一次出貨日：12/13\n負責人：\n出貨品項：\n確認交貨：','幾個欄位沒有填寫，你看不到更多。']},
   {id:'candle_study',k:'candle',x:14,y:5,light:{r:40,c:'255,180,100',y:-3},text:['蠟燭燒了很久，卻一點也沒有變短，真奇怪。']},
  ]},
 
@@ -637,7 +637,7 @@ const DEATH=['造物盛宴結束，感謝您傑出的貢獻，你賦予了創意
 // ---- 開場前置劇情 ----
 const PROLOGUE=[
  '你於不久前收到了一封邀請函，燙金的封口，沒有寄件人。',
- '你搞不清楚自己為何會收到，只記得信函上如此寫著。\n『感謝您閱讀此信，新一季造物晚宴即將於12/12開始——\n誠摯邀請您，成為本季的造物主。』\n『能造出些什麼？造出的物體能做到些什麼？\n我們相信，這是同為具有造物能力的你能夠想像到的。』\n『同為神，您知道如何讓晚宴更精彩，我們期待您的到來。』',
+ '你搞不清楚自己為何會收到，只記得信函上如此寫著：\n感謝您閱讀此信，新一季造物晚宴即將於12/12開始——\n誠摯邀請您，成為本季的造物主\n能造出些什麼？造出的物體能做到些什麼？\n我們相信，這是同為具有造物能力的你能夠想像到的。\n同為神，您知道如何讓晚宴更精彩，我們期待您的到來。',
  '你盯著信上的字看了太久。\n回過神來，已經到了晚宴開始的日子，\n你站在宅邸花園，眼前站著一個穿黑西裝、戴著半張黑色面具的人。',
  '「晚安，歡迎您蒞臨。」\n「我是本次宴會的主持人之一。」\n「您可以稱呼我為引導者，今晚由我與身旁的愚昧者陪伴各位賓客。」',
  '「宴會尚未開始，您可以先在宅邸各處探索。」\n「準備好了，請到宴會廳——造物計畫會在那裡開始。」',
@@ -854,8 +854,10 @@ function drawSuit(e,sx,sy,t){
  R(sx+3+pace,sy+13,10,2,'rgba(0,0,0,.35)');
  for(let y=0;y<16;y++)for(let x=0;x<12;x++)if(SUIT[y][x]==='X')
   R(ox+x,oy+y,1,1,y<5?L.head:y===15?'#0a0808':y>=11?L.pants:(x>=7?L.shade:L.suit));
- R(ox+4,oy+5,4,1,L.shirt);R(ox+4,oy+6,1,1,L.shirt);R(ox+7,oy+6,1,1,L.shirt);R(ox+5,oy+6,2,4,L.tie);
- if(L.mask==='half'&&L.maskRim){R(ox+2,oy+1,8,2,L.maskRim);R(ox+3,oy+1,6,2,L.maskC);R(ox+4,oy+1,1,1,L.maskRim);R(ox+7,oy+1,1,1,L.maskRim);}
+ R(ox+4,oy+5,4,1,L.shirt);R(ox+4,oy+6,1,1,L.shirt);R(ox+7,oy+6,1,1,L.shirt);if(L.tie)R(ox+5,oy+6,2,4,L.tie);else R(ox+5,oy+6,2,1,L.shirt);
+ if(L.mask==='butterfly'){const m=L.maskC,rim=L.maskRim;R(ox+1,oy,2,1,m);R(ox+9,oy,2,1,m);R(ox+1,oy+1,10,1,m);R(ox+2,oy+2,8,1,m);R(ox+3,oy+3,2,1,m);R(ox+7,oy+3,2,1,m);
+  R(ox+1,oy,1,1,rim);R(ox+10,oy,1,1,rim);R(ox+5,oy+1,2,2,rim);R(ox+4,oy+2,1,1,'#a89cb8');R(ox+7,oy+2,1,1,'#a89cb8');}
+ else if(L.mask==='half'&&L.maskRim){R(ox+2,oy+1,8,2,L.maskRim);R(ox+3,oy+1,6,2,L.maskC);R(ox+4,oy+1,1,1,L.maskRim);R(ox+7,oy+1,1,1,L.maskRim);}
  else if(L.mask==='half'){R(ox+3,oy+1,6,2,L.maskC);R(ox+4,oy+1,1,1,'#050308');R(ox+7,oy+1,1,1,'#050308');R(ox+2,oy+1,1,1,L.maskC);R(ox+9,oy+1,1,1,L.maskC);}
  else if(L.mask==='plain'){R(ox+3,oy+1,6,3,'#e8e4dc');R(ox+4,oy+2,1,1,'#050308');R(ox+7,oy+2,1,1,'#050308');}
  else if(L.mask==='grin'){R(ox+3,oy+1,6,3,L.maskC);R(ox+4,oy+1,1,1,'#e8e4dc');R(ox+7,oy+1,1,1,'#e8e4dc');R(ox+4,oy+3,4,1,'#e8e4dc');R(ox+3,oy+2,1,1,'#e8e4dc');R(ox+8,oy+2,1,1,'#e8e4dc');}
@@ -1135,11 +1137,30 @@ const DRAW={
   R(sx+1,sy+11,14,5,'#4a525a');R(sx+1,sy+11,14,1,'#6a747e');R(sx+2,sy-16,12,3,'#4a525a');R(sx+2,sy-16,12,1,'#6a747e');R(sx+7,sy-20,2,4,'#3a4048');
   if(v===5){R(sx+3,sy-13,10,24,'rgba(20,30,34,.85)');[[5,-10],[6,-8],[8,-7],[9,-4],[7,-3],[10,-9]].forEach(([a,b])=>R(sx+a,sy+b,1,1,'#c8e0e0'));R(sx+2,sy+14,12,2,'rgba(90,200,150,.35)');R(sx+3,sy-13,1,24,'rgba(220,255,240,.25)');return;}
   R(sx+3,sy-13,10,24,'rgba(60,170,130,.45)');
-  if(v===0){R(cx-4,sy-5,8,10,'#8a5a6a');R(cx-3,sy-6,6,1,'#8a5a6a');[[-3,-3],[1,-4],[-1,0],[2,1],[-3,3]].forEach(([a,b])=>{if(near)R(cx+a,sy+b,2,1,'#4a2a3a');else{R(cx+a,sy+b,2,2,'#e8e4dc');R(cx+a+1,sy+b+1,1,1,'#1a0a10');}});}
-  else if(v===1){R(cx-2,sy-6,4,11,'#c8b0a0');R(cx-2,sy-10,4,4,'#d8c0b0');for(let i=0;i<3;i++){const w=Math.round(Math.sin(t*3+i));R(cx-5,sy-5+i*3+w,3,1,'#c8b0a0');R(cx+2,sy-5+i*3-w,3,1,'#c8b0a0');}}
-  else if(v===2){R(sx+3,sy-13,10,24,'rgba(8,8,12,.88)');for(let i=0;i<4;i++)R(cx-4+i*2,sy-2+(i===0||i===3?-1:0),1,2,'#e8e4dc');}
-  else if(v===3){R(cx-2,sy-6,4,9,'#6a8aa0');R(cx-2,sy-9,4,3,'#7a9ab0');R(cx-4,sy-11,2,3,'#d8c8a0');R(cx+2,sy-11,2,3,'#d8c8a0');R(cx-1,sy+3,2,4,'#5a7a90');R(cx-3,sy+7,2,2,'#5a7a90');R(cx+1,sy+7,2,2,'#5a7a90');}
-  else{const w=Math.round(Math.sin(t*1.4)*2);R(cx-2+w,sy-8,4,14,'rgba(10,10,20,.65)');R(cx-1+w,sy-11,3,3,'rgba(10,10,20,.65)');}
+  if(v===0){// 馬鈴薯般坑坑疤疤的肉塊，冒出小肉芽
+   R(cx-4,sy-4,8,8,'#b0806a');R(cx-3,sy-5,6,1,'#b0806a');R(cx-5,sy-3,1,6,'#b0806a');R(cx+4,sy-2,1,5,'#b0806a');R(cx-3,sy+4,6,1,'#9a6c58');
+   [[-3,-3],[1,-4],[-1,-1],[2,0],[-4,1],[0,2],[3,3]].forEach(([a,b])=>R(cx+a,sy+b,1,1,'#7a5040'));
+   [[-2,-6,0],[2,-6,1],[-6,-1,2],[5,0,3],[-1,5,4]].forEach(([a,b,k])=>{const w=Math.sin(t*3+k)>0?1:0;R(cx+a,sy+b-(b<0?w:0),1,1+w,'#e09a9a');});}
+  else if(v===1){// 六條手臂：畫筆、直笛、麥克風｜掃把、咖啡杯、相機
+   R(cx-1,sy-6,3,10,'#c8b0a0');R(cx-1,sy-9,3,3,'#d8c0b0');R(cx-1,sy+4,1,3,'#b8a090');R(cx+1,sy+4,1,3,'#b8a090');
+   const it=[['#8a5a30','#3a6ad0'],['#e8e0d0','#6a4a2a'],['#7a7a84','#2a2a30'],['#8a5a30','#d8b850'],['#f0ece4','#5a3418'],['#1a1a1e','#9aa4ae']];
+   for(let i=0;i<3;i++){const w=Math.round(Math.sin(t*4+i*1.7)),y=sy-5+i*3;
+    R(cx-3,y+w,2,1,'#c8b0a0');R(cx-4,y+w-1,1,2,it[i][0]);R(cx-4,y+w-2,1,1,it[i][1]);
+    R(cx+2,y-w,2,1,'#c8b0a0');R(cx+4,y-w-1,1,2,it[i+3][0]);R(cx+4,y-w-2,1,1,it[i+3][1]);}}
+  else if(v===2){// 黑色液體裡只有一截鮮紅的舌頭在蠕動
+   R(sx+3,sy-13,10,24,'rgba(8,8,12,.9)');
+   for(let i=0;i<9;i++){const o=Math.round(Math.sin(t*4-i*.8)*1.5);R(cx-1+o,sy-6+i,3,1,i===8?'#f05868':'#d02838');R(cx+o,sy-6+i,1,1,'#901020');}}
+  else if(v===3){// 羊角與魚尾
+   R(cx-2,sy-6,4,8,'#6a8aa0');R(cx-2,sy-9,4,3,'#7a9ab0');R(cx-1,sy-8,1,1,'#1a1a20');R(cx+1,sy-8,1,1,'#1a1a20');
+   R(cx-4,sy-11,2,2,'#d8c8a0');R(cx-4,sy-12,1,1,'#d8c8a0');R(cx+2,sy-11,2,2,'#d8c8a0');R(cx+3,sy-12,1,1,'#d8c8a0');
+   const w=Math.round(Math.sin(t*2.5));R(cx-1,sy+2,3,2,'#5a8aa0');R(cx-1+w,sy+4,2,2,'#4a7a90');R(cx+w,sy+6,1,1,'#4a7a90');
+   R(cx-2+w,sy+7,2,2,'#7ab0c0');R(cx+1+w,sy+7,2,2,'#7ab0c0');
+   [[-1,-4],[1,-2],[-1,0]].forEach(([a,b])=>R(cx+a,sy+b,1,1,'#8ab0c4'));}
+  else{// 獠牙跟身體一樣大的兔子，紅色眼珠
+   R(cx-3,sy-2,6,7,'#9a9088');R(cx-2,sy+5,4,1,'#8a8078');R(cx-2,sy-6,4,4,'#a89e96');
+   R(cx-2,sy-10,1,4,'#a89e96');R(cx+1,sy-10,1,4,'#a89e96');R(cx-2,sy-9,1,2,'#d8a0a0');R(cx+1,sy-9,1,2,'#d8a0a0');
+   R(cx-2,sy-5,1,1,'#ff2030');R(cx+1,sy-5,1,1,'#ff2030');R(cx-1,sy-3,2,1,'#3a2020');
+   R(cx-2,sy-2,1,7,'#f4f0e4');R(cx+1,sy-2,1,7,'#f4f0e4');R(cx-2,sy+5,1,1,'#d8d0c0');R(cx+1,sy+5,1,1,'#d8d0c0');}
   for(let i=0;i<3;i++){const o=(t*8+i*7+e.x*3)%24;R(sx+5+i*3,sy+10-o,1,1,'rgba(220,255,240,.7)');}
   R(sx+3,sy-13,1,24,'rgba(220,255,240,.35)');},
  filecab(e,sx,sy){const c=e.red?'#8a2a2a':'#2a4a7a';R(sx+1,sy-10,14,26,'#5a626a');R(sx+1,sy-10,14,1,'#7a848e');
@@ -1227,7 +1248,7 @@ function tryMove(dir){
  return walkable(nx,ny)?{nx,ny}:null;
 }
 
-const seenCount=()=>Object.keys(S.seen).length;
+const seenCount=()=>[...ALL_IDS].filter(id=>S.seen[id]).length;
 function updateHUD(){const h=document.getElementById('hud'),it=[];
  if(S.key)it.push('黑鐵鑰匙');if(S.ballQ===2)it.push('紅色塑膠球');if(S.balls>0)it.push(`塑膠球 ×${S.balls}`);
  if(S.petals>0&&!S.rose&&!S.roseUsed)it.push(`藍色花瓣 ${S.petals} / 10`);if(S.rose)it.push('藍色薔薇');
